@@ -1,0 +1,33 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ profile_user.username }}{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Community</div>
+    <h1 class="page-header__title">{{ profile_user.username }}</h1>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--ghost" href="{% url 'community' %}"><i class="fas fa-arrow-left"></i> Back to Community</a>
+  </div>
+</div>
+
+<div class="card" style="max-width:480px;">
+  <div class="card__body" style="text-align:center; padding:36px 28px;">
+    <span class="avatar-circle" style="width:64px; height:64px; font-size:1.4rem; margin:0 auto 16px;">{{ profile_user.username|slice:":1"|upper }}</span>
+    <h2 style="margin-bottom:4px;">{{ profile.full_name|default:profile_user.username }}</h2>
+    <span class="role-badge role-badge--{{ role }}">{{ role|title }}</span>
+
+    <div class="detail-meta" style="margin-top:24px; text-align:left;">
+      <div class="detail-meta__item">
+        <div class="detail-meta__label">Username</div>
+        <div class="detail-meta__value">{{ profile_user.username }}</div>
+      </div>
+      <div class="detail-meta__item">
+        <div class="detail-meta__label">Member since</div>
+        <div class="detail-meta__value">{{ profile_user.date_joined|date:"M d, Y" }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}

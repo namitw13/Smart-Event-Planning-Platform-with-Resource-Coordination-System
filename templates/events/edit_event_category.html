@@ -1,0 +1,30 @@
+{% extends 'base/base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Edit Category{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Categories</div>
+    <h1 class="page-header__title">Edit category</h1>
+    <p class="page-header__desc">Update the details for this category.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--ghost" href="{% url 'event-category-list' %}"><i class="fas fa-list"></i> Category list</a>
+  </div>
+</div>
+
+<div class="card form-card">
+  <div class="card__header"><h2>Category details</h2></div>
+  <div class="card__body">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form|crispy }}
+      <div class="form-actions">
+        <button class="btn btn--accent" type="submit"><i class="fas fa-check"></i> Save changes</button>
+        <a class="btn btn--ghost" href="{% url 'event-category-list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}

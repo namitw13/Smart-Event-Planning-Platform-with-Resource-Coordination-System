@@ -1,0 +1,71 @@
+{% extends 'base/base.html' %}
+{% block title %}My Tickets{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Events</div>
+    <h1 class="page-header__title">My tickets</h1>
+    <p class="page-header__desc">Your digital tickets, generated once an organizer approves your registration.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--accent" href="{% url 'browse-events' %}"><i class="fas fa-calendar-alt"></i> Browse events</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header"><h2>Tickets</h2></div>
+  <div class="card__body" style="padding:0;">
+    {% if tickets or pending_registrations %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Event</th>
+            <th>Ticket ID</th>
+            <th>Attendance status</th>
+            <th class="col-shrink">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for reg in pending_registrations %}
+          <tr>
+            <td class="cell-muted">&mdash;</td>
+            <td class="cell-primary"><a href="{% url 'event-detail' reg.event.pk %}">{{ reg.event.name }}</a></td>
+            <td class="cell-muted">Not issued yet</td>
+            <td><span class="status status--waiting">Pending</span></td>
+            <td class="cell-muted">Awaiting approval</td>
+          </tr>
+          {% endfor %}
+          {% for ticket in tickets %}
+          <tr>
+            <td class="cell-muted">{{ forloop.counter }}</td>
+            <td class="cell-primary"><a href="{% url 'event-detail' ticket.event.pk %}">{{ ticket.event.name }}</a></td>
+            <td><span class="ticket-code">{{ ticket.ticket_id }}</span></td>
+            <td>
+              <span class="status status--{% if ticket.display_status == 'Checked In' %}completed{% elif ticket.display_status == 'Cancelled' %}cancel{% elif ticket.display_status == 'Completed' %}completed{% else %}active{% endif %}">{{ ticket.display_status }}</span>
+            </td>
+            <td>
+              <div class="row-actions">
+                <a class="btn btn--ghost btn--sm" href="{% url 'ticket-detail' ticket.ticket_uuid %}"><i class="fa fa-eye"></i> View</a>
+                <a class="btn btn--ghost btn--sm" href="{% url 'ticket-download-qr' ticket.ticket_uuid %}"><i class="fa fa-qrcode"></i> QR</a>
+                <a class="btn btn--ghost btn--sm" href="{% url 'ticket-download-pdf' ticket.ticket_uuid %}"><i class="fa fa-file-pdf"></i> PDF</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-ticket-alt"></i>
+      <h3>No tickets yet</h3>
+      <p>Register for an event and, once approved, your ticket will appear here.</p>
+      <a href="{% url 'browse-events' %}" class="btn btn--accent"><i class="fas fa-calendar-alt"></i> Browse events</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,98 @@
+{% extends 'base/base.html' %}
+{% block title %}Community{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Account</div>
+    <h1 class="page-header__title">Community</h1>
+    <p class="page-header__desc">Requests and invitations between you and other organizers/attendees.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="tab-bar">
+    <button type="button" class="tab-btn is-active" data-tab-target="received">Received {% if received %}({{ received|length }}){% endif %}</button>
+    <button type="button" class="tab-btn" data-tab-target="sent">Sent {% if sent %}({{ sent|length }}){% endif %}</button>
+  </div>
+
+  <div class="tab-panel is-active" id="tab-received">
+    {% if received %}
+    <div>
+      {% for c in received %}
+      <div class="community-item" style="padding:16px 22px;">
+        <span class="avatar-circle">{{ c.from_user.username|slice:":1"|upper }}</span>
+        <div class="community-item__body">
+          <div class="community-item__title">{{ c.get_request_type_display }}</div>
+          <div class="community-item__desc">
+            From <strong>{{ c.from_user.username }}</strong>{% if c.related_event %} &middot; {{ c.related_event }}{% endif %} &middot; {{ c.created_date|timesince }} ago
+            {% if c.message %}<br>&ldquo;{{ c.message }}&rdquo;{% endif %}
+          </div>
+          <div class="community-item__actions">
+            {% if c.status == 'pending' %}
+            <form method="post" action="{% url 'community-respond' c.pk 'accept' %}">
+              {% csrf_token %}<input type="hidden" name="next" value="{% url 'community' %}">
+              <button type="submit" class="btn btn--accent btn--sm"><i class="fas fa-check"></i> Accept</button>
+            </form>
+            <form method="post" action="{% url 'community-respond' c.pk 'reject' %}">
+              {% csrf_token %}<input type="hidden" name="next" value="{% url 'community' %}">
+              <button type="submit" class="btn btn--ghost btn--sm"><i class="fas fa-times"></i> Reject</button>
+            </form>
+            {% else %}
+            <span class="status status--{% if c.status == 'accepted' %}active{% else %}cancel{% endif %}">{{ c.status|title }}</span>
+            {% endif %}
+            <a class="btn btn--ghost btn--sm" href="{% url 'community-profile' c.from_user.pk %}"><i class="fas fa-user"></i> View profile</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-user-friends"></i>
+      <h3>No requests received</h3>
+      <p>Invitations and requests from others will appear here.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="tab-panel" id="tab-sent">
+    {% if sent %}
+    <div>
+      {% for c in sent %}
+      <div class="community-item" style="padding:16px 22px;">
+        <span class="avatar-circle">{{ c.to_user.username|slice:":1"|upper }}</span>
+        <div class="community-item__body">
+          <div class="community-item__title">{{ c.get_request_type_display }}</div>
+          <div class="community-item__desc">
+            To <strong>{{ c.to_user.username }}</strong>{% if c.related_event %} &middot; {{ c.related_event }}{% endif %} &middot; {{ c.created_date|timesince }} ago
+          </div>
+          <div class="community-item__actions">
+            <span class="status status--{% if c.status == 'accepted' %}active{% elif c.status == 'rejected' %}cancel{% else %}waiting{% endif %}">{{ c.status|title }}</span>
+            <a class="btn btn--ghost btn--sm" href="{% url 'community-profile' c.to_user.pk %}"><i class="fas fa-user"></i> View profile</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-paper-plane"></i>
+      <h3>No requests sent</h3>
+      <p>Invite a collaborator from an event page, or request to volunteer for one.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.tab-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('is-active'); });
+      document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('is-active'); });
+      btn.classList.add('is-active');
+      document.getElementById('tab-' + btn.getAttribute('data-tab-target')).classList.add('is-active');
+    });
+  });
+</script>
+{% endblock content %}

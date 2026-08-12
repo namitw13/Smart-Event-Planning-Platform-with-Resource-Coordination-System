@@ -1,0 +1,19 @@
+{% extends 'base/base.html' %}
+{% block title %}Remove Wishlist Entry{% endblock title %}
+
+{% block content %}
+<div class="card confirm-card">
+  <div class="card__body">
+    <div class="confirm-card__icon"><i class="fas fa-exclamation-triangle"></i></div>
+    <h2>Remove this wishlist entry?</h2>
+    <p>&ldquo;{{ eventuserwishlist.user }}&rdquo; will be removed from the wishlist for &ldquo;{{ eventuserwishlist.event }}&rdquo;.</p>
+    <form action="" method="post">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button class="btn btn--danger-solid" type="submit"><i class="fas fa-trash"></i> Remove entry</button>
+        <a class="btn btn--ghost" href="{% url 'event-wish-list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}

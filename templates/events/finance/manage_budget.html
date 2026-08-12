@@ -1,0 +1,29 @@
+{% extends 'base/base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Manage Budget{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">{{ event.name }}</div>
+    <h1 class="page-header__title">{% if budget %}Edit budget{% else %}Set budget{% endif %}</h1>
+    <p class="page-header__desc">Allocated in &#8377; (INR). Planned/actual expenses and revenue are calculated automatically &mdash; you only set the envelope.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--ghost" href="{% url 'event-financials' event.pk %}"><i class="fas fa-arrow-left"></i> Back to financials</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__body">
+    <form method="post">
+      {% csrf_token %}
+      {{ form|crispy }}
+      <div class="form-actions">
+        <button class="btn btn--accent" type="submit"><i class="fas fa-save"></i> Save budget</button>
+        <a class="btn btn--ghost" href="{% url 'event-financials' event.pk %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}

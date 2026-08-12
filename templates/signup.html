@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+  {% load static %}
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account · Eventory</title>
+  {% include 'base/header.html' %}
+</head>
+<body>
+  <div class="auth-shell">
+
+    <div class="auth-visual">
+      <div class="auth-visual__brand">
+        <span class="brand-mark">E</span>
+        <div>
+          <div class="brand-word">Eventory</div>
+          <div class="brand-sub">Event Ops</div>
+        </div>
+      </div>
+
+      <div>
+        <p class="auth-visual__quote">Join as a participant to RSVP and build a wishlist &mdash; or as an organizer to run your own events.</p>
+        <span class="auth-visual__ticket"><i class="fas fa-ticket-alt"></i> FREE&nbsp;TO&nbsp;JOIN</span>
+      </div>
+
+      <div class="auth-visual__foot">Eventory &middot; Event Management System</div>
+    </div>
+
+    <div class="auth-form-wrap">
+      <div class="auth-card" style="max-width:420px;">
+        <h1>Create your account</h1>
+        <p class="sub">Sign up as a User or an Organizer &mdash; Admin accounts aren&rsquo;t self-serve.</p>
+
+        {% if form.non_field_errors %}
+          {% for error in form.non_field_errors %}
+            <div class="auth-error">{{ error }}</div>
+          {% endfor %}
+        {% endif %}
+
+        <form action="" method="post" novalidate id="signup-form">
+          {% csrf_token %}
+
+          <div class="field-icon-wrap">
+            <i class="fas fa-user"></i>
+            {{ form.full_name }}
+          </div>
+          {% if form.full_name.errors %}<p class="field-error">{{ form.full_name.errors|striptags }}</p>{% endif %}
+
+          <div class="field-icon-wrap">
+            <i class="fas fa-at"></i>
+            {{ form.username }}
+          </div>
+          {% if form.username.errors %}<p class="field-error">{{ form.username.errors|striptags }}</p>{% endif %}
+
+          <div class="field-icon-wrap">
+            <i class="fas fa-envelope"></i>
+            {{ form.email }}
+          </div>
+          {% if form.email.errors %}<p class="field-error">{{ form.email.errors|striptags }}</p>{% endif %}
+
+          <div class="field-icon-wrap">
+            <i class="fas fa-lock"></i>
+            {{ form.password }}
+          </div>
+          {% if form.password.help_text %}<p class="helptext" style="margin:-12px 0 14px;">{{ form.password.help_text }}</p>{% endif %}
+          {% if form.password.errors %}<p class="field-error">{{ form.password.errors|striptags }}</p>{% endif %}
+
+          <div class="field-icon-wrap">
+            <i class="fas fa-lock"></i>
+            {{ form.confirm_password }}
+          </div>
+          {% if form.confirm_password.errors %}<p class="field-error">{{ form.confirm_password.errors|striptags }}</p>{% endif %}
+
+          <div class="form-group" style="margin-bottom:20px;">
+            <label>I want to&hellip;</label>
+            <div class="radio-card-group">
+              {% for radio in form.role %}
+              <label class="radio-card">
+                {{ radio.tag }}
+                <span>{{ radio.choice_label }}</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn--primary auth-submit" id="signup-submit">Create account</button>
+        </form>
+
+        <p class="auth-switch">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    document.getElementById('signup-form').addEventListener('submit', function () {
+      var btn = document.getElementById('signup-submit');
+      btn.disabled = true;
+      btn.textContent = 'Creating account\u2026';
+    });
+  </script>
+</body>
+</html>

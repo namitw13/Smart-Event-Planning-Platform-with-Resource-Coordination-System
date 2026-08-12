@@ -1,0 +1,30 @@
+{% extends 'base/base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Add Attendee{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Attendance</div>
+    <h1 class="page-header__title">Add attendee</h1>
+    <p class="page-header__desc">Register a user against an event and set their attendance status.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--ghost" href="{% url 'join-event-list' %}"><i class="fas fa-list"></i> Attendee roster</a>
+  </div>
+</div>
+
+<div class="card form-card">
+  <div class="card__header"><h2>Attendee details</h2></div>
+  <div class="card__body">
+    <form method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div class="form-actions">
+          <button class="btn btn--accent" type="submit"><i class="fas fa-check"></i> Add attendee</button>
+          <a class="btn btn--ghost" href="{% url 'join-event-list' %}">Cancel</a>
+        </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}

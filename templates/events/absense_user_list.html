@@ -1,0 +1,52 @@
+{% extends 'base/base.html' %}
+{% load event_extras %}
+{% block title %}Absentees{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Attendance</div>
+    <h1 class="page-header__title">Absentees</h1>
+    <p class="page-header__desc">Attendees marked absent from an event.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--accent" href="{% url 'event-create' %}"><i class="fas fa-plus"></i> New event</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header"><h2>Absentee list</h2></div>
+  <div class="card__body" style="padding:0;">
+    {% if absenseuser %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>User</th>
+            <th>Event</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for absenseuser in absenseuser %}
+          <tr>
+            <td class="cell-muted">{{ forloop.counter }}</td>
+            <td class="cell-primary">{{ absenseuser.user }}</td>
+            <td>{{ absenseuser.event }}</td>
+            <td><span class="status status--{{ absenseuser.status|status_class }}">{{ absenseuser.status|title }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-user-slash"></i>
+      <h3>No absentees recorded</h3>
+      <p>Attendees marked as absent for an event will appear here.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

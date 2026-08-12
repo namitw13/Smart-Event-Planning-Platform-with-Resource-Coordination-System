@@ -1,0 +1,49 @@
+{% extends 'base/base.html' %}
+{% block title %}Completed Events{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Events</div>
+    <h1 class="page-header__title">Completed events</h1>
+    <p class="page-header__desc">Events that have already taken place.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--accent" href="{% url 'event-create' %}"><i class="fas fa-plus"></i> New event</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header"><h2>Completed</h2></div>
+  <div class="card__body" style="padding:0;">
+    {% if events %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Category</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for event in events %}
+          <tr>
+            <td class="cell-muted">{{ forloop.counter }}</td>
+            <td class="cell-primary"><a href="{% url 'event-detail' event.id %}">{{ event.name }}</a></td>
+            <td>{{ event.category }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-check-circle"></i>
+      <h3>No completed events yet</h3>
+      <p>Once an event&rsquo;s status is set to Completed, it will be listed here.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

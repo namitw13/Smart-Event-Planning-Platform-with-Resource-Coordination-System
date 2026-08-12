@@ -1,0 +1,213 @@
+{% load static %}
+
+<div class="sidebar-overlay" data-sidebar-toggle></div>
+
+<aside class="sidebar {% if prefs.sidebar_collapsed %}is-collapsed{% endif %}">
+  <a href="{% url 'dashboard' %}" class="sidebar__brand" style="text-decoration:none;color:#fff;">
+    <span class="brand-mark">E</span>
+    <div>
+      <div class="brand-word">Eventory</div>
+      <div class="brand-sub">Event Ops</div>
+    </div>
+  </a>
+
+  <nav class="sidebar__scroll">
+    <div class="nav-group">
+      <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}">
+        <i class="fas fa-th-large"></i> Dashboard
+      </a>
+      <a href="{% url 'notification-list' %}" class="nav-link {% if request.resolver_match.url_name == 'notification-list' %}is-active{% endif %}">
+        <i class="fas fa-bell"></i> Notifications
+      </a>
+      <a href="{% url 'community' %}" class="nav-link {% if request.resolver_match.url_name == 'community' %}is-active{% endif %}">
+        <i class="fas fa-user-friends"></i> Community
+      </a>
+    </div>
+
+    {% if user_role == 'admin' %}
+    <div class="nav-group">
+      <div class="nav-group__title">Categories</div>
+      <a href="{% url 'event-category-list' %}" class="nav-link {% if request.resolver_match.url_name == 'event-category-list' %}is-active{% endif %}">
+        <i class="fas fa-tags"></i> All categories
+      </a>
+      <a href="{% url 'create-event-category' %}" class="nav-link {% if request.resolver_match.url_name == 'create-event-category' %}is-active{% endif %}">
+        <i class="fas fa-plus"></i> New category
+      </a>
+      <a href="{% url 'job-category-list' %}" class="nav-link {% if request.resolver_match.url_name == 'job-category-list' %}is-active{% endif %}">
+        <i class="fas fa-briefcase"></i> Job categories
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group__title">Events</div>
+      <a href="{% url 'event-list' %}" class="nav-link {% if request.resolver_match.url_name == 'event-list' %}is-active{% endif %}">
+        <i class="fas fa-calendar-alt"></i> All events
+      </a>
+      <a href="{% url 'event-create' %}" class="nav-link {% if request.resolver_match.url_name == 'event-create' %}is-active{% endif %}">
+        <i class="fas fa-plus"></i> New event
+      </a>
+      <a href="{% url 'pending-approvals' %}" class="nav-link {% if request.resolver_match.url_name == 'pending-approvals' %}is-active{% endif %}">
+        <i class="fas fa-clipboard-check"></i> Pending approvals
+        {% if pending_approval_count %}<span class="nav-link__badge">{{ pending_approval_count }}</span>{% endif %}
+      </a>
+      <a href="{% url 'complete-event' %}" class="nav-link {% if request.resolver_match.url_name == 'complete-event' %}is-active{% endif %}">
+        <i class="fas fa-check-circle"></i> Completed events
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group__title">Finance</div>
+      <a href="{% url 'finance-dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'finance-dashboard' %}is-active{% endif %}">
+        <i class="fas fa-chart-pie"></i> Financial dashboard
+      </a>
+      {% if user_role == 'admin' %}
+      <a href="{% url 'pending-expenses' %}" class="nav-link {% if request.resolver_match.url_name == 'pending-expenses' %}is-active{% endif %}">
+        <i class="fas fa-file-invoice-dollar"></i> Pending expenses
+      </a>
+      {% endif %}
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group__title">Users &amp; Organizers</div>
+      <a href="{% url 'all-users' %}" class="nav-link {% if request.resolver_match.url_name == 'all-users' %}is-active{% endif %}">
+        <i class="fas fa-users"></i> All users
+      </a>
+      <a href="{% url 'all-organizers' %}" class="nav-link {% if request.resolver_match.url_name == 'all-organizers' %}is-active{% endif %}">
+        <i class="fas fa-user-tie"></i> Organizers
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group__title">Attendance</div>
+      <a href="{% url 'join-event-list' %}" class="nav-link {% if request.resolver_match.url_name == 'join-event-list' %}is-active{% endif %}">
+        <i class="fas fa-users"></i> Attendee roster
+      </a>
+      <a href="{% url 'add-event-member' %}" class="nav-link {% if request.resolver_match.url_name == 'add-event-member' %}is-active{% endif %}">
+        <i class="fas fa-user-plus"></i> Add attendee
+      </a>
+      <a href="{% url 'complete-event-user' %}" class="nav-link {% if request.resolver_match.url_name == 'complete-event-user' %}is-active{% endif %}">
+        <i class="fas fa-user-check"></i> Completed attendees
+      </a>
+      <a href="{% url 'absense-user' %}" class="nav-link {% if request.resolver_match.url_name == 'absense-user' %}is-active{% endif %}">
+        <i class="fas fa-user-slash"></i> Absentees
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group__title">Tickets &amp; Attendance</div>
+      <a href="{% url 'all-tickets' %}" class="nav-link {% if request.resolver_match.url_name == 'all-tickets' %}is-active{% endif %}">
+        <i class="fas fa-ticket-alt"></i> All tickets
+      </a>
+      <a href="{% url 'attendance-reports' %}" class="nav-link {% if request.resolver_match.url_name == 'attendance-reports' %}is-active{% endif %}">
+        <i class="fas fa-chart-pie"></i> Attendance reports
+      </a>
+      <a href="{% url 'qr-verification' %}" class="nav-link {% if request.resolver_match.url_name == 'qr-verification' %}is-active{% endif %}">
+        <i class="fas fa-qrcode"></i> Verify ticket
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group__title">Wishlists</div>
+      <a href="{% url 'event-wish-list' %}" class="nav-link {% if request.resolver_match.url_name == 'event-wish-list' %}is-active{% endif %}">
+        <i class="fas fa-heart"></i> All wishlists
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group__title">Reports</div>
+      <a href="{% url 'user-mark' %}" class="nav-link {% if request.resolver_match.url_name == 'user-mark' %}is-active{% endif %}">
+        <i class="fas fa-coins"></i> Coin ledger
+      </a>
+      <a href="{% url 'create-user-mark' %}" class="nav-link {% if request.resolver_match.url_name == 'create-user-mark' %}is-active{% endif %}">
+        <i class="fas fa-plus"></i> Award coins
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group__title">Settings</div>
+      <a href="{% url 'platform-settings' %}" class="nav-link {% if request.resolver_match.url_name == 'platform-settings' %}is-active{% endif %}">
+        <i class="fas fa-toolbox"></i> Platform settings
+      </a>
+    </div>
+
+    {% elif user_role == 'organizer' %}
+    <div class="nav-group">
+      <div class="nav-group__title">Events</div>
+      <a href="{% url 'my-events' %}" class="nav-link {% if request.resolver_match.url_name == 'my-events' %}is-active{% endif %}">
+        <i class="fas fa-calendar-alt"></i> My events
+      </a>
+      <a href="{% url 'event-create' %}" class="nav-link {% if request.resolver_match.url_name == 'event-create' %}is-active{% endif %}">
+        <i class="fas fa-plus"></i> New event
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group__title">Participants</div>
+      <a href="{% url 'join-event-list' %}" class="nav-link {% if request.resolver_match.url_name == 'join-event-list' %}is-active{% endif %}">
+        <i class="fas fa-users"></i> Roster (my events)
+      </a>
+      <a href="{% url 'add-event-member' %}" class="nav-link {% if request.resolver_match.url_name == 'add-event-member' %}is-active{% endif %}">
+        <i class="fas fa-user-plus"></i> Add attendee
+      </a>
+      <a href="{% url 'qr-verification' %}" class="nav-link {% if request.resolver_match.url_name == 'qr-verification' %}is-active{% endif %}">
+        <i class="fas fa-qrcode"></i> Verify ticket
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group__title">Analytics</div>
+      <a href="{% url 'complete-event' %}" class="nav-link {% if request.resolver_match.url_name == 'complete-event' %}is-active{% endif %}">
+        <i class="fas fa-check-circle"></i> Completed events
+      </a>
+      <a href="{% url 'complete-event-user' %}" class="nav-link {% if request.resolver_match.url_name == 'complete-event-user' %}is-active{% endif %}">
+        <i class="fas fa-user-check"></i> Completed attendees
+      </a>
+      <a href="{% url 'absense-user' %}" class="nav-link {% if request.resolver_match.url_name == 'absense-user' %}is-active{% endif %}">
+        <i class="fas fa-user-slash"></i> Absentees
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group__title">Finance</div>
+      <a href="{% url 'finance-dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'finance-dashboard' %}is-active{% endif %}">
+        <i class="fas fa-chart-pie"></i> My financials
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group__title">Account</div>
+      <a href="{% url 'profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}is-active{% endif %}">
+        <i class="fas fa-user"></i> Profile
+      </a>
+    </div>
+
+    {% else %}
+    <div class="nav-group">
+      <div class="nav-group__title">Events</div>
+      <a href="{% url 'browse-events' %}" class="nav-link {% if request.resolver_match.url_name == 'browse-events' %}is-active{% endif %}">
+        <i class="fas fa-calendar-alt"></i> Browse events
+      </a>
+      <a href="{% url 'my-registrations' %}" class="nav-link {% if request.resolver_match.url_name == 'my-registrations' %}is-active{% endif %}">
+        <i class="fas fa-user-check"></i> My registrations
+      </a>
+      <a href="{% url 'my-tickets' %}" class="nav-link {% if request.resolver_match.url_name == 'my-tickets' %}is-active{% endif %}">
+        <i class="fas fa-ticket-alt"></i> My tickets
+      </a>
+      <a href="{% url 'my-wishlist' %}" class="nav-link {% if request.resolver_match.url_name == 'my-wishlist' %}is-active{% endif %}">
+        <i class="fas fa-heart"></i> Wishlist
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group__title">Account</div>
+      <a href="{% url 'profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}is-active{% endif %}">
+        <i class="fas fa-user"></i> Profile
+      </a>
+    </div>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar__foot">
+    Signed in as {{ request.user.username|default:"guest" }} &middot; {{ user_role|title }}
+  </div>
+</aside>

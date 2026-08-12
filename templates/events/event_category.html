@@ -1,0 +1,77 @@
+{% extends 'base/base.html' %}
+{% load event_extras %}
+{% block title %}Event Categories{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Categories</div>
+    <h1 class="page-header__title">Event categories</h1>
+    <p class="page-header__desc">Group events by type so attendees can browse and filter with ease.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--accent" href="{% url 'create-event-category' %}"><i class="fas fa-plus"></i> New category</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header">
+    <h2>All categories</h2>
+    <div class="card__toolbar">
+      <form class="search-form" action="{% url 'search-event-category' %}" method="POST">
+        {% csrf_token %}
+        <input name="search" type="search" placeholder="Search categories&hellip;" aria-label="Search categories">
+        <button type="submit" aria-label="Search"><i class="fas fa-search"></i></button>
+      </form>
+      <div class="view-toggle" data-target=".js-ctg-image" role="group" aria-label="Toggle image column">
+        <button type="button" data-view="grid" class="is-active" aria-pressed="true"><i class="fas fa-th-large"></i> Grid</button>
+        <button type="button" data-view="list" aria-pressed="false"><i class="fas fa-list"></i> List</button>
+      </div>
+    </div>
+  </div>
+  <div class="card__body" style="padding:0;">
+    {% if event_category %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Code</th>
+            <th class="js-ctg-image">Image</th>
+            <th>Status</th>
+            <th class="col-shrink">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for category in event_category %}
+          <tr>
+            <td class="cell-muted">{{ forloop.counter }}</td>
+            <td class="cell-primary">{{ category.name }}</td>
+            <td><span class="ticket-code">{{ category.code }}</span></td>
+            <td class="js-ctg-image">
+              {% if category.image %}<img class="thumb" src="{{ category.image.url }}" alt="{{ category.name }}">{% endif %}
+            </td>
+            <td><span class="status status--{{ category.status|status_class }}">{{ category.status|title }}</span></td>
+            <td>
+              <div class="row-actions">
+                <a class="btn btn--ghost btn--icon" href="{% url 'edit-event-category' category.pk %}" title="Edit"><i class="fa fa-edit"></i></a>
+                <a class="btn btn--danger btn--icon" href="{% url 'delete-event-category' category.pk %}" title="Delete"><i class="fa fa-trash"></i></a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-tags"></i>
+      <h3>No categories yet</h3>
+      <p>Categories help you group related events together. Create your first one to get started.</p>
+      <a href="{% url 'create-event-category' %}" class="btn btn--accent"><i class="fas fa-plus"></i> New category</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

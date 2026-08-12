@@ -1,0 +1,75 @@
+{% extends 'base/base.html' %}
+{% load event_extras %}
+{% block title %}Pending Expenses{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Finance</div>
+    <h1 class="page-header__title">Pending expense approvals</h1>
+    <p class="page-header__desc">Organizer-submitted expenses awaiting a decision. Only approved expenses count toward actual expenditure.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--ghost" href="{% url 'finance-dashboard' %}"><i class="fas fa-chart-pie"></i> Financial dashboard</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header"><h2>Awaiting review{% if expenses %} ({{ expenses|length }}){% endif %}</h2></div>
+  <div class="card__body" style="padding:0;">
+    {% if expenses %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Expense</th>
+            <th>Event</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Submitted by</th>
+            <th class="col-shrink">Decision</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for expense in expenses %}
+          <tr>
+            <td class="cell-muted">{{ forloop.counter }}</td>
+            <td class="cell-primary">{{ expense.name }}</td>
+            <td><a href="{% url 'event-financials' expense.event.pk %}">{{ expense.event.name }}</a></td>
+            <td>{{ expense.category_label }}</td>
+            <td>&#8377;{{ expense.amount|floatformat:2 }}</td>
+            <td>{{ expense.created_user.username|default:"—" }}</td>
+            <td>
+              <div class="row-actions" style="flex-wrap:wrap;gap:8px;align-items:flex-start;">
+                <form method="post" action="{% url 'approve-expense' expense.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{% url 'pending-expenses' %}">
+                  <button type="submit" class="btn btn--accent btn--sm"><i class="fas fa-check"></i> Approve</button>
+                </form>
+                <details style="display:inline-block;">
+                  <summary class="btn btn--danger btn--sm" style="display:inline-flex;cursor:pointer;list-style:none;"><i class="fas fa-times"></i> Reject</summary>
+                  <form method="post" action="{% url 'reject-expense' expense.pk %}" style="margin-top:8px;min-width:220px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{% url 'pending-expenses' %}">
+                    <textarea name="reason" class="form-control" rows="2" placeholder="Reason for rejection" style="width:100%;margin-bottom:8px;"></textarea>
+                    <button type="submit" class="btn btn--danger btn--sm" style="width:100%;justify-content:center;">Confirm reject</button>
+                  </form>
+                </details>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-file-invoice-dollar"></i>
+      <h3>Nothing waiting on you</h3>
+      <p>Every submitted expense has been reviewed.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

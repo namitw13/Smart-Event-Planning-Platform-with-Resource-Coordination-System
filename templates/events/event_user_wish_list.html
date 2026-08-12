@@ -1,0 +1,57 @@
+{% extends 'base/base.html' %}
+{% load event_extras %}
+{% block title %}Wishlisted Events{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Wishlist</div>
+    <h1 class="page-header__title">Wishlisted events</h1>
+    <p class="page-header__desc">Events users have saved for later.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--accent" href="{% url 'add-event-wish-user' %}"><i class="fas fa-plus"></i> Add to wishlist</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header"><h2>Wishlist</h2></div>
+  <div class="card__body" style="padding:0;">
+    {% if eventwish %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Event</th>
+            <th>User</th>
+            <th>Status</th>
+            <th class="col-shrink">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for wish in eventwish %}
+          <tr>
+            <td class="cell-muted">{{ forloop.counter }}</td>
+            <td class="cell-primary">{{ wish.event }}</td>
+            <td>{{ wish.user }}</td>
+            <td><span class="status status--{{ wish.status|status_class }}">{{ wish.status|title }}</span></td>
+            <td>
+              <a class="btn btn--danger btn--sm" href="{% url 'remove-event-user-wish' wish.pk %}"><i class="fa fa-trash"></i> Remove</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-heart"></i>
+      <h3>No wishlisted events</h3>
+      <p>When a user saves an event for later, it will show up here.</p>
+      <a href="{% url 'add-event-wish-user' %}" class="btn btn--accent"><i class="fas fa-plus"></i> Add to wishlist</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

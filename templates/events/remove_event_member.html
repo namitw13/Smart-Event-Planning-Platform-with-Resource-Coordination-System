@@ -1,0 +1,19 @@
+{% extends 'base/base.html' %}
+{% block title %}Remove Attendee{% endblock title %}
+
+{% block content %}
+<div class="card confirm-card">
+  <div class="card__body">
+    <div class="confirm-card__icon"><i class="fas fa-exclamation-triangle"></i></div>
+    <h2>Remove this attendee?</h2>
+    <p>&ldquo;{{ eventmember.user }}&rdquo; will be removed from &ldquo;{{ eventmember.event }}&rdquo;.</p>
+    <form action="" method="post">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button class="btn btn--danger-solid" type="submit"><i class="fas fa-trash"></i> Remove attendee</button>
+        <a class="btn btn--ghost" href="{% url 'join-event-list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}

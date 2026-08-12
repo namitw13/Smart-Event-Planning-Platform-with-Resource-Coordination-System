@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+  {% load static %}
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Access denied · Eventory</title>
+  {% include 'base/header.html' %}
+</head>
+<body>
+  <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;">
+    <div class="card confirm-card" style="margin:0;">
+      <div class="card__body">
+        <div class="confirm-card__icon"><i class="fas fa-lock"></i></div>
+        <h2>You don&rsquo;t have access to that</h2>
+        <p>{{ exception|default:"This page is restricted to a different role than the one on your account." }}</p>
+        <div class="form-actions">
+          <a class="btn btn--primary" href="{% url 'dashboard' %}"><i class="fas fa-th-large"></i> Back to dashboard</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,79 @@
+{% extends 'base/base.html' %}
+{% block title %}QR Verification{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Attendance</div>
+    <h1 class="page-header__title">QR verification</h1>
+    <p class="page-header__desc">Scan a ticket to check an attendee in{% if user_role == 'organizer' %} for your own events{% endif %}.</p>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="card">
+    <div class="card__header"><h2>Verify a ticket</h2></div>
+    <div class="card__body">
+      <form method="post" enctype="multipart/form-data" style="margin-bottom:24px;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="verify">
+        <div class="form-group">
+          <label for="qr_image"><i class="fas fa-upload"></i> Upload QR image</label>
+          <input type="file" name="qr_image" id="qr_image" accept="image/*">
+        </div>
+        <div class="form-actions" style="border-top:none;padding-top:0;">
+          <button type="submit" class="btn btn--accent"><i class="fas fa-qrcode"></i> Verify from image</button>
+        </div>
+      </form>
+
+      <div style="border-top:1px solid var(--mist);margin:20px 0;padding-top:20px;">
+        <form method="post" style="display:flex;gap:10px;align-items:flex-end;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="verify">
+          <div class="form-group" style="flex:1;margin-bottom:0;">
+            <label for="token">Or paste ticket token</label>
+            <input type="text" name="token" id="token" class="form-control" placeholder="Paste the QR payload or token here">
+          </div>
+          <button type="submit" class="btn btn--primary"><i class="fas fa-check"></i> Verify</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="side-panel">
+    {% if result %}
+    <div class="card">
+      <div class="card__header">
+        <h2>
+          {% if result.ok %}<i class="fas fa-check-circle" style="color:var(--teal);"></i>{% else %}<i class="fas fa-exclamation-triangle" style="color:var(--red);"></i>{% endif %}
+          {{ result.title }}
+        </h2>
+      </div>
+      <div class="card__body">
+        {% if result.ok %}
+        <div class="detail-meta" style="margin-top:0;">
+          <div class="detail-meta__item"><div class="detail-meta__label">Participant</div><div class="detail-meta__value">{{ result.participant }}</div></div>
+          <div class="detail-meta__item"><div class="detail-meta__label">Event</div><div class="detail-meta__value">{{ result.event }}</div></div>
+          <div class="detail-meta__item"><div class="detail-meta__label">Registration status</div><div class="detail-meta__value">{{ result.registration_status }}</div></div>
+          <div class="detail-meta__item"><div class="detail-meta__label">Ticket status</div><div class="detail-meta__value">{{ result.ticket_status }}</div></div>
+        </div>
+        <form method="post" action="{% url 'mark-attendance' ticket_for_action.ticket_uuid %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--accent" style="width:100%;justify-content:center;margin-top:16px;"><i class="fas fa-check"></i> Mark attendance</button>
+        </form>
+        {% else %}
+        <p class="prose" style="margin-bottom:0;">{{ result.message }}</p>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}
+    <div class="card">
+      <div class="card__body" style="text-align:center;padding:40px 24px;">
+        <i class="fas fa-qrcode" style="font-size:2rem;color:var(--mist);display:block;margin-bottom:14px;"></i>
+        <p class="prose" style="margin-bottom:0;">Verify a ticket to see attendee details here.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

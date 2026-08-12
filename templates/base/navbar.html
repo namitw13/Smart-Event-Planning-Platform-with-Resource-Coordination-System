@@ -1,0 +1,155 @@
+{% load static %}
+
+<header class="topbar">
+  <button class="topbar__toggle" data-sidebar-toggle type="button" aria-label="Toggle navigation menu">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <button class="icon-btn sidebar-quick-toggle" id="sidebarQuickCollapse" type="button" title="Collapse/expand sidebar" aria-label="Collapse or expand sidebar">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <div class="topbar__spacer"></div>
+
+  <div class="topbar__actions">
+    {% if user_role == 'admin' or user_role == 'organizer' %}
+    <a href="{% url 'event-create' %}" class="btn btn--accent btn--sm">
+      <i class="fas fa-plus"></i> New event
+    </a>
+    {% endif %}
+
+    <!-- Notifications -->
+    <div class="icon-btn" data-menu-toggle="notifDropdown" title="Notifications" aria-label="Notifications" role="button" tabindex="0">
+      <i class="fas fa-bell"></i>
+      {% if unread_notification_count %}<span class="icon-btn__badge">{{ unread_notification_count }}</span>{% endif %}
+
+      <div class="dropdown-panel" id="notifDropdown">
+        <div class="dropdown-panel__header">
+          <h3>Notifications</h3>
+          <a href="{% url 'notification-list' %}">View all</a>
+        </div>
+        <div class="dropdown-panel__list">
+          {% if recent_notifications %}
+            {% for n in recent_notifications %}
+            <a href="{{ n.link|default:'#' }}" class="notif-item {% if not n.is_read %}is-unread{% endif %}">
+              <span class="notif-item__icon"><i class="fas {{ n.icon }}"></i></span>
+              <span>
+                <span class="notif-item__title">{{ n.title }}</span>
+                {% if n.description %}<span class="notif-item__desc">{{ n.description }}</span>{% endif %}
+                <span class="notif-item__time">{{ n.created_date|timesince }} ago</span>
+              </span>
+            </a>
+            {% endfor %}
+          {% else %}
+          <div class="dropdown-panel__empty">
+            <i class="fas fa-bell" style="font-size:1.3rem;color:var(--mist);display:block;margin-bottom:8px;"></i>
+            No notifications yet
+          </div>
+          {% endif %}
+        </div>
+        <div class="dropdown-panel__footer">
+          <form method="post" action="{% url 'notifications-mark-all-read' %}">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+            <button type="submit">Mark all as read</button>
+          </form>
+          <form method="post" action="{% url 'notifications-clear' %}">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+            <button type="submit">Clear</button>
+          </form>
+          <a href="{% url 'notification-list' %}" class="view-all">View all</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Community / Connections -->
+    <div class="icon-btn" data-menu-toggle="communityDropdown" title="Community" aria-label="Community" role="button" tabindex="0">
+      <i class="fas fa-user-friends"></i>
+      {% if pending_community_count %}<span class="icon-btn__badge">{{ pending_community_count }}</span>{% endif %}
+
+      <div class="dropdown-panel" id="communityDropdown">
+        <div class="dropdown-panel__header">
+          <h3>Community requests</h3>
+          <a href="{% url 'community' %}">View all</a>
+        </div>
+        <div class="dropdown-panel__list">
+          {% if recent_community_requests %}
+            {% for c in recent_community_requests %}
+            <div class="community-item">
+              <span class="avatar-circle">{{ c.from_user.username|slice:":1"|upper }}</span>
+              <div class="community-item__body">
+                <div class="community-item__title">{{ c.get_request_type_display }}</div>
+                <div class="community-item__desc">{{ c.from_user.username }}{% if c.related_event %} &middot; {{ c.related_event }}{% endif %}</div>
+                <div class="community-item__actions">
+                  <form method="post" action="{% url 'community-respond' c.pk 'accept' %}">
+                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+                    <button type="submit" class="btn btn--accent btn--sm">Accept</button>
+                  </form>
+                  <form method="post" action="{% url 'community-respond' c.pk 'reject' %}">
+                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+                    <button type="submit" class="btn btn--ghost btn--sm">Reject</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+          <div class="dropdown-panel__empty">
+            <i class="fas fa-user-friends" style="font-size:1.3rem;color:var(--mist);display:block;margin-bottom:8px;"></i>
+            No pending requests
+          </div>
+          {% endif %}
+        </div>
+        <div class="dropdown-panel__footer">
+          <a href="{% url 'community' %}" class="view-all">View all requests</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick apps -->
+    <div class="icon-btn" data-menu-toggle="quickAppsDropdown" title="Quick links" aria-label="Quick links" role="button" tabindex="0">
+      <i class="fas fa-th"></i>
+
+      <div class="dropdown-panel" id="quickAppsDropdown" style="width:260px;">
+        <div class="dropdown-panel__header"><h3>Quick links</h3></div>
+        <div class="quick-apps-grid">
+          {% if user_role == 'admin' %}
+          <a class="quick-app" href="{% url 'event-create' %}"><i class="fas fa-plus"></i><span>New event</span></a>
+          <a class="quick-app" href="{% url 'create-event-category' %}"><i class="fas fa-tags"></i><span>New category</span></a>
+          <a class="quick-app" href="{% url 'job-category-list' %}"><i class="fas fa-briefcase"></i><span>Job categories</span></a>
+          <a class="quick-app" href="{% url 'user-mark' %}"><i class="fas fa-coins"></i><span>Coin ledger</span></a>
+          {% elif user_role == 'organizer' %}
+          <a class="quick-app" href="{% url 'event-create' %}"><i class="fas fa-plus"></i><span>New event</span></a>
+          <a class="quick-app" href="{% url 'my-events' %}"><i class="fas fa-calendar-alt"></i><span>My events</span></a>
+          <a class="quick-app" href="{% url 'join-event-list' %}"><i class="fas fa-users"></i><span>Roster</span></a>
+          <a class="quick-app" href="{% url 'community' %}"><i class="fas fa-user-friends"></i><span>Community</span></a>
+          {% else %}
+          <a class="quick-app" href="{% url 'browse-events' %}"><i class="fas fa-calendar-alt"></i><span>Browse events</span></a>
+          <a class="quick-app" href="{% url 'my-registrations' %}"><i class="fas fa-user-check"></i><span>My registrations</span></a>
+          <a class="quick-app" href="{% url 'my-wishlist' %}"><i class="fas fa-heart"></i><span>Wishlist</span></a>
+          <a class="quick-app" href="{% url 'community' %}"><i class="fas fa-user-friends"></i><span>Community</span></a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile -->
+    <div class="user-chip" data-menu-toggle="userMenu">
+      <span class="user-chip__avatar">{{ request.user.username|slice:":1"|upper }}</span>
+      <span class="user-chip__name">{{ request.user.username }}</span>
+      <span class="role-badge role-badge--{{ user_role }}">{{ user_role|title }}</span>
+      <i class="fas fa-chevron-down" style="font-size:.65rem;color:var(--slate);"></i>
+
+      <div class="user-menu" id="userMenu">
+        <a href="{% url 'profile' %}"><i class="fas fa-user"></i> My Profile</a>
+        <a href="#" data-panel-open><i class="fas fa-sliders-h"></i> Settings</a>
+        <a href="{% url 'change-password' %}"><i class="fas fa-lock"></i> Change Password</a>
+        <a href="#" data-panel-open><i class="fas fa-palette"></i> Theme Preferences</a>
+        {% if user_role == 'admin' %}
+        <a href="/admin/"><i class="fas fa-toolbox"></i> Django admin</a>
+        {% endif %}
+        <hr>
+        <a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Log out</a>
+      </div>
+    </div>
+  </div>
+</header>

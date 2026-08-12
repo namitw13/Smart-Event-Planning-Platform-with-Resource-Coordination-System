@@ -1,0 +1,21 @@
+<div class="mini-cal__caption">{{ calendar_month_label }}</div>
+<table class="mini-cal">
+  <thead>
+    <tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr>
+  </thead>
+  <tbody>
+    {% for week in calendar_weeks %}
+    <tr>
+      {% for day in week %}
+      <td>
+        {% if day.month == calendar_today.month %}
+        <span class="mini-cal__day {% if day in calendar_event_days %}mini-cal__day--event{% endif %} {% if day == calendar_today %}mini-cal__day--today{% endif %}">{{ day.day }}</span>
+        {% else %}
+        <span class="mini-cal__day" style="color:var(--mist);">{{ day.day }}</span>
+        {% endif %}
+      </td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>

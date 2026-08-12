@@ -1,0 +1,98 @@
+{% extends 'base/base.html' %}
+{% load event_extras %}
+{% block title %}Browse Events{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Events</div>
+    <h1 class="page-header__title">{% if showing_past %}Past events{% else %}Browse events{% endif %}</h1>
+    <p class="page-header__desc">{% if showing_past %}Concluded events — view only, registration is closed.{% else %}Find something to attend, register, or save for later.{% endif %}</p>
+  </div>
+  <div class="page-header__actions">
+    {% if showing_past %}
+    <a class="btn btn--ghost" href="{% url 'browse-events' %}"><i class="fas fa-calendar-alt"></i> Available events</a>
+    {% else %}
+    <a class="btn btn--ghost" href="{% url 'browse-events' %}?past=1"><i class="fas fa-history"></i> Past events</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header">
+    <h2>All events</h2>
+    <div class="card__toolbar">
+      <form class="search-form" action="{% url 'browse-events' %}" method="GET">
+        <input name="q" type="search" value="{{ query }}" placeholder="Search events&hellip;" aria-label="Search events">
+        <button type="submit" aria-label="Search"><i class="fas fa-search"></i></button>
+      </form>
+    </div>
+  </div>
+  <div class="card__body" style="padding:0;">
+    {% if events %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Start date</th>
+            <th>Venue</th>
+            <th>Status</th>
+            <th class="col-shrink">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for event in events %}
+          <tr>
+            <td class="cell-muted">{{ forloop.counter }}</td>
+            <td class="cell-primary"><a href="{% url 'event-detail' event.pk %}">{{ event.name }}</a></td>
+            <td>{{ event.category }}</td>
+            <td>{{ event.start_date }}</td>
+            <td>{{ event.venue|capfirst }}</td>
+            <td><span class="status status--{{ event.lifecycle_label|status_class }}">{{ event.lifecycle_label }}</span></td>
+            <td>
+              <div class="row-actions">
+                <a class="btn btn--ghost btn--sm" href="{% url 'event-detail' event.pk %}"><i class="fa fa-eye"></i> View</a>
+
+                {% if user_role == 'user' and not showing_past %}
+                  {% if event.id in registered_ids %}
+                  <form class="inline-action-form" method="post" action="{% url 'event-cancel-registration' event.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn--danger btn--sm"><i class="fa fa-times"></i> Cancel</button>
+                  </form>
+                  {% else %}
+                  <form class="inline-action-form" method="post" action="{% url 'event-register' event.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn--accent btn--sm"><i class="fa fa-check"></i> Register</button>
+                  </form>
+                  {% endif %}
+
+                  <form class="inline-action-form" method="post" action="{% url 'event-wishlist-toggle' event.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn--ghost btn--icon" title="{% if event.id in wishlisted_ids %}Remove from wishlist{% else %}Add to wishlist{% endif %}">
+                      <i class="fas fa-heart" style="color:{% if event.id in wishlisted_ids %}var(--red){% else %}var(--mist){% endif %};"></i>
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-calendar-alt"></i>
+      <h3>No events found</h3>
+      <p>{% if query %}Nothing matched &ldquo;{{ query }}&rdquo;. Try a different search.{% else %}There are no events open to browse yet.{% endif %}</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

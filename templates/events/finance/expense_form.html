@@ -1,0 +1,29 @@
+{% extends 'base/base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}{% if is_edit %}Edit Expense{% else %}New Expense{% endif %}{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">{{ event.name }}</div>
+    <h1 class="page-header__title">{% if is_edit %}Edit expense{% else %}New expense{% endif %}</h1>
+    <p class="page-header__desc">{% if is_edit %}Editing resets nothing about its approval status.{% else %}Submitted expenses go to Admin for approval before they count as actual expenditure.{% endif %}</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--ghost" href="{% url 'event-financials' event.pk %}"><i class="fas fa-arrow-left"></i> Back to financials</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__body">
+    <form method="post">
+      {% csrf_token %}
+      {{ form|crispy }}
+      <div class="form-actions">
+        <button class="btn btn--accent" type="submit"><i class="fas fa-save"></i> {% if is_edit %}Save changes{% else %}Submit expense{% endif %}</button>
+        <a class="btn btn--ghost" href="{% url 'event-financials' event.pk %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}

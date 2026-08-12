@@ -1,0 +1,30 @@
+{% extends 'base/base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Edit Job Category{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Categories</div>
+    <h1 class="page-header__title">Edit job category</h1>
+    <p class="page-header__desc">Update the name for this job category.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--ghost" href="{% url 'job-category-list' %}"><i class="fas fa-list"></i> Job category list</a>
+  </div>
+</div>
+
+<div class="card form-card">
+  <div class="card__header"><h2>Details</h2></div>
+  <div class="card__body">
+    <form method="post">
+      {% csrf_token %}
+      {{ form|crispy }}
+      <div class="form-actions">
+        <button class="btn btn--accent" type="submit"><i class="fas fa-check"></i> Save changes</button>
+        <a class="btn btn--ghost" href="{% url 'job-category-list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}

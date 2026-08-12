@@ -1,0 +1,12 @@
+{% if recent_community_requests %}
+<div class="widget-list">
+  {% for c in recent_community_requests|slice:":5" %}
+  <div class="widget-list-item">
+    <span><strong>{{ c.from_user.username }}</strong> &mdash; {{ c.get_request_type_display }}</span>
+    <a href="{% url 'community' %}" class="btn btn--ghost btn--sm">Review</a>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="widget-empty">No pending community requests.</p>
+{% endif %}

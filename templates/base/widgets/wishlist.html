@@ -1,0 +1,12 @@
+{% if wishlist_preview %}
+<div class="widget-list">
+  {% for wish in wishlist_preview %}
+  <div class="widget-list-item">
+    <a href="{% url 'event-detail' wish.event.pk %}" style="color:var(--ink); text-decoration:none; font-weight:600;">{{ wish.event.name }}</a>
+    <span style="color:var(--slate); font-size:.76rem;">{{ wish.event.start_date }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="widget-empty">Your wishlist is empty. <a href="{% url 'browse-events' %}">Browse events</a></p>
+{% endif %}

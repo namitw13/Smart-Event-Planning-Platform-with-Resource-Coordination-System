@@ -1,0 +1,90 @@
+{% extends 'base/base.html' %}
+{% load event_extras %}
+{% block title %}Events{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Events</div>
+    <h1 class="page-header__title">All events</h1>
+    <p class="page-header__desc">Every event you&rsquo;ve created, its schedule and current status.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--accent" href="{% url 'event-create' %}"><i class="fas fa-plus"></i> New event</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header">
+    <h2>Event list</h2>
+    <div class="card__toolbar">
+      <form class="search-form" action="{% url 'search-event' %}" method="POST">
+        {% csrf_token %}
+        <input name="search" type="search" placeholder="Search events&hellip;" aria-label="Search events">
+        <button type="submit" aria-label="Search"><i class="fas fa-search"></i></button>
+      </form>
+      <div class="view-toggle" data-target=".js-event-image" role="group" aria-label="Toggle image column">
+        <button type="button" data-view="grid" class="is-active" aria-pressed="true"><i class="fas fa-th-large"></i> Grid</button>
+        <button type="button" data-view="list" aria-pressed="false"><i class="fas fa-list"></i> List</button>
+      </div>
+    </div>
+  </div>
+  <div class="card__body" style="padding:0;">
+    {% if events %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th class="js-event-image">Image</th>
+            <th>Approval</th>
+            <th>Status</th>
+            <th class="col-shrink">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for event in events %}
+          <tr>
+            <td class="cell-muted">{{ forloop.counter }}</td>
+            <td class="cell-primary"><a href="{% url 'event-detail' event.pk %}">{{ event.name }}</a></td>
+            <td>{{ event.category }}</td>
+            <td class="js-event-image">
+              {% if event.eventimage %}<img class="thumb" src="{{ event.eventimage.image.url }}" alt="{{ event.name }}">{% endif %}
+            </td>
+            <td>
+              {% if event.approval_status == 'pending' %}
+              <a href="{% url 'pending-approvals' %}" class="status status--{{ event.approval_status|status_class }}">{{ event.get_approval_status_display }}</a>
+              {% else %}
+              <span class="status status--{{ event.approval_status|status_class }}">{{ event.get_approval_status_display }}</span>
+              {% endif %}
+            </td>
+            <td>
+              <a href="{% url 'update-event-status' event.id %}" class="status status--{{ event.status|status_class }}">{{ event.status|title }}</a>
+            </td>
+            <td>
+              <div class="row-actions">
+                <a class="btn btn--ghost btn--icon" href="{% url 'event-detail' event.pk %}" title="View"><i class="fa fa-eye"></i></a>
+                {% if not event.is_completed %}
+                <a class="btn btn--ghost btn--icon" href="{% url 'event-edit' event.pk %}" title="Edit"><i class="fa fa-edit"></i></a>
+                <a class="btn btn--danger btn--icon" href="{% url 'event-delete' event.pk %}" title="Delete"><i class="fa fa-trash"></i></a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-calendar-alt"></i>
+      <h3>No events yet</h3>
+      <p>Create your first event &mdash; add a cover image once it exists.</p>
+      <a href="{% url 'event-create' %}" class="btn btn--accent"><i class="fas fa-plus"></i> New event</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

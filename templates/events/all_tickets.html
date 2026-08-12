@@ -1,0 +1,56 @@
+{% extends 'base/base.html' %}
+{% block title %}All Tickets{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Platform</div>
+    <h1 class="page-header__title">All tickets</h1>
+    <p class="page-header__desc">Every digital ticket generated across the platform.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--accent" href="{% url 'qr-verification' %}"><i class="fas fa-qrcode"></i> Verify ticket</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__body" style="padding:0;">
+    {% if tickets %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Ticket ID</th>
+            <th>Event</th>
+            <th>Participant</th>
+            <th>Registration</th>
+            <th>Ticket status</th>
+            <th>Checked in</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ticket in tickets %}
+          <tr>
+            <td class="cell-muted">{{ forloop.counter }}</td>
+            <td><a href="{% url 'ticket-detail' ticket.ticket_uuid %}" class="ticket-code">{{ ticket.ticket_id }}</a></td>
+            <td class="cell-primary">{{ ticket.event.name }}</td>
+            <td>{{ ticket.user.username }}</td>
+            <td><span class="status status--{{ ticket.registration.attend_status }}">{{ ticket.registration.get_attend_status_display }}</span></td>
+            <td><span class="status status--{% if ticket.status == 'used' %}completed{% elif ticket.status == 'void' %}cancel{% else %}active{% endif %}">{{ ticket.get_status_display }}</span></td>
+            <td>{% if ticket.checked_in %}{{ ticket.checked_in_at|date:"M d, g:i A" }}{% else %}&mdash;{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-ticket-alt"></i>
+      <h3>No tickets generated yet</h3>
+      <p>Tickets are created automatically once a registration is approved.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,210 @@
+{% extends 'base/base.html' %}
+{% load event_extras %}
+{% block title %}{{ event.name }}{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">{{ event.category }}</div>
+    <h1 class="page-header__title">{{ event.name }}</h1>
+    <p class="page-header__desc">
+      <span class="status status--{{ event.lifecycle_stage|status_class }}">{{ event.lifecycle_stage }}</span>
+      {% if event.is_approved %}
+      &nbsp;<span class="status status--{{ event.lifecycle_label|status_class }}">{{ event.lifecycle_label }}</span>
+      {% endif %}
+      &nbsp;&middot;&nbsp; <span class="ticket-code"><i class="fas fa-ticket-alt"></i> {{ event.uid }}</span>
+    </p>
+  </div>
+  <div class="page-header__actions">
+    {% if user_role == 'admin' or event.created_user_id == request.user.id %}
+      {% if not event.is_completed %}
+      <a class="btn btn--ghost" href="{% url 'event-edit' event.pk %}"><i class="fas fa-edit"></i> Edit</a>
+      {% endif %}
+      <a class="btn btn--ghost" href="{% url 'event-financials' event.pk %}"><i class="fas fa-wallet"></i> Financials</a>
+    {% endif %}
+
+    {% if user_role == 'user' %}
+      {% if event.registration_locked %}
+        {% if registration %}
+        <span class="status status--{{ event.lifecycle_label|status_class }}">You were registered &mdash; event {{ event.lifecycle_label|lower }}</span>
+        {% else %}
+        <span class="status status--cancelled">Registration closed &mdash; event {{ event.lifecycle_label|lower }}</span>
+        {% endif %}
+      {% elif registration %}
+      <form class="inline-action-form" method="post" action="{% url 'event-cancel-registration' event.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <button type="submit" class="btn btn--danger"><i class="fas fa-times"></i> Cancel registration</button>
+      </form>
+      {% else %}
+      <form class="inline-action-form" method="post" action="{% url 'event-register' event.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <button type="submit" class="btn btn--accent"><i class="fas fa-check"></i> Register</button>
+      </form>
+      {% endif %}
+
+      <form class="inline-action-form" method="post" action="{% url 'event-wishlist-toggle' event.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <button type="submit" class="btn btn--ghost">
+          <i class="fas fa-heart" style="color:{% if is_wishlisted %}var(--red){% else %}var(--slate){% endif %};"></i>
+          {% if is_wishlisted %}Remove from wishlist{% else %}Add to wishlist{% endif %}
+        </button>
+      </form>
+    {% else %}
+    <a class="btn btn--ghost" href="{% if user_role == 'organizer' %}{% url 'my-events' %}{% else %}{% url 'event-list' %}{% endif %}"><i class="fas fa-list"></i> Event list</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="card">
+    {% if event.eventimage %}
+      <img src="{{ event.eventimage.image.url }}" alt="{{ event.name }}" class="thumb-lg" style="border-radius:16px 16px 0 0;">
+    {% endif %}
+    <div class="card__body">
+      <div class="detail-meta">
+        <div class="detail-meta__item">
+          <div class="detail-meta__label">Start date</div>
+          <div class="detail-meta__value">{{ event.start_date }}</div>
+        </div>
+        <div class="detail-meta__item">
+          <div class="detail-meta__label">End date</div>
+          <div class="detail-meta__value">{{ event.end_date }}</div>
+        </div>
+        <div class="detail-meta__item">
+          <div class="detail-meta__label"><i class="fas fa-map-marker-alt"></i> Venue</div>
+          <div class="detail-meta__value">{{ event.venue }}</div>
+        </div>
+        <div class="detail-meta__item">
+          <div class="detail-meta__label">Scheduled status</div>
+          <div class="detail-meta__value">{{ event.scheduled_status|title }}</div>
+        </div>
+        <div class="detail-meta__item">
+          <div class="detail-meta__label"><i class="fas fa-coins"></i> Points</div>
+          <div class="detail-meta__value">{{ event.points }}</div>
+        </div>
+        <div class="detail-meta__item">
+          <div class="detail-meta__label"><i class="fas fa-users"></i> Maximum attendees</div>
+          <div class="detail-meta__value">{{ event.maximum_attende }}</div>
+        </div>
+      </div>
+
+      <h3 style="font-size:.95rem;">Description</h3>
+      <div class="prose">{{ event.description|safe }}</div>
+    </div>
+  </div>
+
+  <div class="side-panel">
+    {% if user_role == 'admin' or event.created_user_id == request.user.id %}
+
+    <div class="card">
+      <div class="card__header"><h2>Approval</h2></div>
+      <div class="card__body">
+        {% if event.approval_status == 'draft' %}
+          <p class="prose" style="margin-bottom:14px;">This event is still in <strong>Planning</strong> &mdash; only you can see it. Submit it when it&rsquo;s ready for Admin review.</p>
+          <form method="post" action="{% url 'submit-event-approval' event.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button type="submit" class="btn btn--accent" style="width:100%;justify-content:center;"><i class="fas fa-paper-plane"></i> Submit for approval</button>
+          </form>
+
+        {% elif event.approval_status == 'pending' %}
+          <p class="prose" style="margin-bottom:{% if user_role == 'admin' %}14px{% else %}0{% endif %};">
+            <i class="fas fa-hourglass-half"></i> Awaiting Admin approval.
+            {% if event.created_user_id != request.user.id %}Submitted by {{ event.created_user.username }}.{% endif %}
+          </p>
+          {% if user_role == 'admin' %}
+          <form method="post" action="{% url 'approve-event' event.pk %}" style="margin-bottom:8px;">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button type="submit" class="btn btn--accent" style="width:100%;justify-content:center;"><i class="fas fa-check"></i> Approve</button>
+          </form>
+          <form method="post" action="{% url 'reject-event' event.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <textarea name="reason" class="form-control" rows="2" placeholder="Reason for rejection (shown to the organizer)" style="width:100%;margin-bottom:8px;"></textarea>
+            <button type="submit" class="btn btn--danger" style="width:100%;justify-content:center;"><i class="fas fa-times"></i> Reject</button>
+          </form>
+          {% endif %}
+
+        {% elif event.approval_status == 'rejected' %}
+          <p class="prose" style="margin-bottom:8px;"><span class="status status--rejected">Rejected</span></p>
+          {% if event.rejection_reason %}
+          <p class="prose" style="margin-bottom:14px;"><strong>Reason:</strong> {{ event.rejection_reason }}</p>
+          {% endif %}
+          {% if event.created_user_id == request.user.id or user_role == 'admin' %}
+          <form method="post" action="{% url 'submit-event-approval' event.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button type="submit" class="btn btn--accent" style="width:100%;justify-content:center;"><i class="fas fa-redo"></i> Revise &amp; resubmit</button>
+          </form>
+          {% endif %}
+
+        {% else %}
+          <p class="prose" style="margin-bottom:0;">
+            <i class="fas fa-check-double"></i> Approved{% if event.reviewed_by %} by {{ event.reviewed_by.username }}{% endif %}{% if event.reviewed_date %} on {{ event.reviewed_date|date:"M j, Y" }}{% endif %}.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__header"><h2>Attendees</h2></div>
+      <div class="card__body">
+        <p class="prose" style="margin-bottom:14px;">Manage who&rsquo;s attending this event from the roster.</p>
+        <a class="btn btn--ghost" style="width:100%;justify-content:center;" href="{% url 'join-event-list' %}"><i class="fas fa-users"></i> View roster</a>
+        <a class="btn btn--ghost" style="width:100%;justify-content:center;margin-top:8px;" href="{% url 'export-attendees' event.pk %}"><i class="fas fa-file-csv"></i> Export attendees (CSV)</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card__header"><h2>Community</h2></div>
+      <div class="card__body">
+        {% if event.is_completed %}
+        <p class="prose" style="margin-bottom:0;">This event has concluded &mdash; collaboration invites are closed.</p>
+        {% else %}
+        <p class="prose" style="margin-bottom:14px;">Invite someone to collaborate on this event.</p>
+        <a class="btn btn--ghost" style="width:100%;justify-content:center;" href="{% url 'invite-collaborator' event.pk %}"><i class="fas fa-user-plus"></i> Invite collaborator</a>
+        {% endif %}
+      </div>
+    </div>
+    {% if not event.is_completed %}
+    <div class="card">
+      <div class="card__header"><h2>Danger zone</h2></div>
+      <div class="card__body">
+        <p class="prose" style="margin-bottom:14px;">Deleting an event cannot be undone.</p>
+        <a class="btn btn--danger" style="width:100%;justify-content:center;" href="{% url 'event-delete' event.pk %}"><i class="fas fa-trash"></i> Delete event</a>
+      </div>
+    </div>
+    {% endif %}
+    {% elif user_role == 'user' %}
+    <div class="card">
+      <div class="card__header"><h2>Your status</h2></div>
+      <div class="card__body">
+        {% if registration %}
+        <p class="prose" style="margin-bottom:10px;">You&rsquo;re registered for this event.</p>
+        <span class="status status--{{ registration.attend_status|status_class }}">{{ registration.attend_status|title }}</span>
+        {% if registration.ticket %}
+        <a class="btn btn--accent" style="width:100%;justify-content:center;margin-top:14px;" href="{% url 'ticket-detail' registration.ticket.ticket_uuid %}"><i class="fas fa-ticket-alt"></i> View ticket</a>
+        {% endif %}
+        {% else %}
+        <p class="prose" style="margin-bottom:0;">You haven&rsquo;t registered for this event yet.</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card__header"><h2>Volunteer</h2></div>
+      <div class="card__body">
+        <p class="prose" style="margin-bottom:14px;">Want to help run this event? Send the organizer a request.</p>
+        <form method="post" action="{% url 'request-to-volunteer' event.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <button type="submit" class="btn btn--ghost" style="width:100%;justify-content:center;"><i class="fas fa-hand-paper"></i> Request to volunteer</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

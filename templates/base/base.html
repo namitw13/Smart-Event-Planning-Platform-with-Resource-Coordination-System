@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+  {% load static %}
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+
+  <title>{% block title %}Eventory{% endblock title %} · Eventory</title>
+  {% include 'base/header.html' %}
+
+  {{ pref_flags|json_script:"pref-flags-data" }}
+  <script>
+    /* Applied before first paint so switching theme/accent/density/style
+       toggles never flashes the previous look on reload. */
+    (function () {
+      var pref = "{{ prefs.theme|default:'light' }}";
+      var accent = "{{ prefs.accent|default:'orange' }}";
+      var density = "{{ prefs.density|default:'comfortable' }}";
+      var root = document.documentElement;
+      var effective = pref;
+      if (pref === 'system' && window.matchMedia) {
+        effective = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      if (effective === 'dark') root.setAttribute('data-theme', 'dark');
+      root.setAttribute('data-accent', accent);
+      if (density === 'compact') root.setAttribute('data-density', 'compact');
+      root.dataset.themePref = pref;
+
+      var flagsEl = document.getElementById('pref-flags-data');
+      if (flagsEl) {
+        try {
+          var flags = JSON.parse(flagsEl.textContent);
+          Object.keys(flags).forEach(function (field) {
+            if (flags[field]) root.classList.add(field.replace(/_/g, '-'));
+          });
+        } catch (e) { /* ignore malformed data, defaults still apply */ }
+      }
+    })();
+  </script>
+
+  {% block extrahead %}
+  {% endblock extrahead %}
+</head>
+<body>
+<div class="app-shell">
+
+  {% include 'base/sidebar.html' %}
+
+  <div class="main">
+    {% include 'base/navbar.html' %}
+
+    <section class="content">
+      {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <div class="message {{ message.tags }}">
+            <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-exclamation-triangle{% elif message.tags == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %}"></i>
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% block content %}
+      {% endblock content %}
+    </section>
+
+    {% include 'base/footer.html' %}
+  </div>
+
+</div>
+
+{% include 'base/customize_panel.html' %}
+
+{% include 'base/js.html' %}
+{% block extrascript %}
+{% endblock extrascript %}
+
+</body>
+</html>
+

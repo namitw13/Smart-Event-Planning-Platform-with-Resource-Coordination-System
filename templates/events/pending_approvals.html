@@ -1,0 +1,75 @@
+{% extends 'base/base.html' %}
+{% load event_extras %}
+{% block title %}Pending Approvals{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Events</div>
+    <h1 class="page-header__title">Pending approvals</h1>
+    <p class="page-header__desc">Organizer-submitted events waiting on an Admin decision before they move from Approval into Execution.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--ghost" href="{% url 'event-list' %}"><i class="fas fa-list"></i> All events</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header"><h2>Awaiting review{% if events %} ({{ events|length }}){% endif %}</h2></div>
+  <div class="card__body" style="padding:0;">
+    {% if events %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Organizer</th>
+            <th>Start date</th>
+            <th>Created</th>
+            <th class="col-shrink">Decision</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for event in events %}
+          <tr>
+            <td class="cell-muted">{{ forloop.counter }}</td>
+            <td class="cell-primary"><a href="{% url 'event-detail' event.pk %}">{{ event.name }}</a></td>
+            <td>{{ event.category }}</td>
+            <td>{{ event.created_user.username|default:"—" }}</td>
+            <td>{{ event.start_date }}</td>
+            <td>{{ event.created_date }}</td>
+            <td>
+              <div class="row-actions" style="flex-wrap:wrap;gap:8px;align-items:flex-start;">
+                <form method="post" action="{% url 'approve-event' event.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{% url 'pending-approvals' %}">
+                  <button type="submit" class="btn btn--accent btn--sm"><i class="fas fa-check"></i> Approve</button>
+                </form>
+                <details style="display:inline-block;">
+                  <summary class="btn btn--danger btn--sm" style="display:inline-flex;cursor:pointer;list-style:none;"><i class="fas fa-times"></i> Reject</summary>
+                  <form method="post" action="{% url 'reject-event' event.pk %}" style="margin-top:8px;min-width:220px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{% url 'pending-approvals' %}">
+                    <textarea name="reason" class="form-control" rows="2" placeholder="Reason for rejection" style="width:100%;margin-bottom:8px;"></textarea>
+                    <button type="submit" class="btn btn--danger btn--sm" style="width:100%;justify-content:center;">Confirm reject</button>
+                  </form>
+                </details>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-clipboard-check"></i>
+      <h3>Nothing waiting on you</h3>
+      <p>Every submitted event has been reviewed. New submissions from Organizers will show up here.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

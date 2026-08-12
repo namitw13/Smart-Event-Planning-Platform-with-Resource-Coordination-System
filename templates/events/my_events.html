@@ -1,0 +1,78 @@
+{% extends 'base/base.html' %}
+{% load event_extras %}
+{% block title %}My Events{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Events</div>
+    <h1 class="page-header__title">My events</h1>
+    <p class="page-header__desc">Events you&rsquo;ve created &mdash; only you (and Admin) can edit or delete these.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--accent" href="{% url 'event-create' %}"><i class="fas fa-plus"></i> New event</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header"><h2>Your events</h2></div>
+  <div class="card__body" style="padding:0;">
+    {% if events %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Start date</th>
+            <th>Approval</th>
+            <th>Status</th>
+            <th class="col-shrink">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for event in events %}
+          <tr>
+            <td class="cell-muted">{{ forloop.counter }}</td>
+            <td class="cell-primary"><a href="{% url 'event-detail' event.pk %}">{{ event.name }}</a></td>
+            <td>{{ event.category }}</td>
+            <td>{{ event.start_date }}</td>
+            <td>
+              <span class="status status--{{ event.approval_status|status_class }}" title="{% if event.approval_status == 'rejected' and event.rejection_reason %}{{ event.rejection_reason }}{% endif %}">{{ event.get_approval_status_display }}</span>
+              {% if event.can_submit_for_approval %}
+              <form class="inline-action-form" method="post" action="{% url 'submit-event-approval' event.pk %}" style="display:inline-block;margin-left:6px;">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.path }}">
+                <button type="submit" class="btn btn--ghost btn--sm" title="{% if event.approval_status == 'rejected' %}Resubmit{% else %}Submit for approval{% endif %}"><i class="fas fa-paper-plane"></i></button>
+              </form>
+              {% endif %}
+            </td>
+            <td>
+              <a href="{% url 'update-event-status' event.id %}" class="status status--{{ event.status|status_class }}">{{ event.status|title }}</a>
+            </td>
+            <td>
+              <div class="row-actions">
+                <a class="btn btn--ghost btn--icon" href="{% url 'event-detail' event.pk %}" title="View"><i class="fa fa-eye"></i></a>
+                {% if not event.is_completed %}
+                <a class="btn btn--ghost btn--icon" href="{% url 'event-edit' event.pk %}" title="Edit"><i class="fa fa-edit"></i></a>
+                <a class="btn btn--danger btn--icon" href="{% url 'event-delete' event.pk %}" title="Delete"><i class="fa fa-trash"></i></a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-calendar-alt"></i>
+      <h3>You haven&rsquo;t created any events yet</h3>
+      <p>Once you create an event, it&rsquo;ll show up here with edit and delete controls.</p>
+      <a href="{% url 'event-create' %}" class="btn btn--accent"><i class="fas fa-plus"></i> New event</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

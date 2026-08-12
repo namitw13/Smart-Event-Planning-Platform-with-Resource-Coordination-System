@@ -1,0 +1,25 @@
+{% extends 'base/base.html' %}
+{% block title %}Delete Job Category{% endblock title %}
+
+{% block content %}
+<div class="card confirm-card">
+  <div class="card__body">
+    <div class="confirm-card__icon"><i class="fas fa-exclamation-triangle"></i></div>
+    <h2>Delete this job category?</h2>
+    <p>You&rsquo;re about to permanently delete &ldquo;{{ object.name }}&rdquo;.</p>
+    {% if linked_event_count %}
+    <p style="background:var(--red-soft); color:var(--red); border-radius:8px; padding:10px 14px; font-weight:600;">
+      <i class="fas fa-exclamation-triangle"></i>
+      This will also delete {{ linked_event_count }} event{{ linked_event_count|pluralize }} tagged with it &mdash; that can&rsquo;t be undone.
+    </p>
+    {% endif %}
+    <form action="" method="post">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button class="btn btn--danger-solid" type="submit"><i class="fas fa-trash"></i> Delete job category</button>
+        <a class="btn btn--ghost" href="{% url 'job-category-list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}

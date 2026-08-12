@@ -1,0 +1,90 @@
+{% extends 'base/base.html' %}
+{% load event_extras %}
+{% block title %}Attendee Roster{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Attendance</div>
+    <h1 class="page-header__title">Attendee roster</h1>
+    <p class="page-header__desc">Everyone registered to attend an event, and their current status.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--ghost" href="{% url 'qr-verification' %}"><i class="fas fa-qrcode"></i> Verify ticket</a>
+    <a class="btn btn--accent" href="{% url 'add-event-member' %}"><i class="fas fa-user-plus"></i> Add attendee</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header"><h2>Roster</h2></div>
+  <div class="card__body" style="padding:0;">
+    {% if eventmember %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Event</th>
+            <th>Member</th>
+            <th>Attend status</th>
+            <th>Ticket</th>
+            <th>Check-in</th>
+            <th class="col-shrink">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for member in eventmember %}
+          <tr>
+            <td class="cell-muted">{{ forloop.counter }}</td>
+            <td class="cell-primary"><a href="{% url 'event-detail' member.event.id %}">{{ member.event }}</a></td>
+            <td>{{ member.user }}</td>
+            <td><span class="status status--{{ member.attend_status|status_class }}">{{ member.attend_status|title }}</span></td>
+            <td>
+              {% if member.ticket %}
+              <a href="{% url 'ticket-detail' member.ticket.ticket_uuid %}" class="ticket-code">{{ member.ticket.ticket_id }}</a>
+              {% else %}
+              <span class="cell-muted">Not issued</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if member.ticket.checked_in %}
+              <span class="status status--completed"><i class="fas fa-check"></i> {{ member.ticket.checked_in_at|date:"M d, g:i A" }}</span>
+              {% else %}
+              <span class="cell-muted">&mdash;</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="row-actions">
+                {% if not member.event.registration_locked %}
+                {% if member.attend_status == 'waiting' %}
+                <form method="post" action="{% url 'approve-registration' member.id %}" style="display:inline;">
+                  {% csrf_token %}<input type="hidden" name="next" value="{% url 'join-event-list' %}">
+                  <button type="submit" class="btn btn--accent btn--sm"><i class="fa fa-check"></i> Approve</button>
+                </form>
+                <form method="post" action="{% url 'reject-registration' member.id %}" style="display:inline;">
+                  {% csrf_token %}<input type="hidden" name="next" value="{% url 'join-event-list' %}">
+                  <button type="submit" class="btn btn--ghost btn--sm"><i class="fa fa-times"></i> Reject</button>
+                </form>
+                {% endif %}
+                <a class="btn btn--danger btn--sm" href="{% url 'remove-event-member' member.id %}"><i class="fa fa-trash"></i> Remove</a>
+                {% else %}
+                <span class="cell-muted">Event {{ member.event.lifecycle_label|lower }}</span>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-users"></i>
+      <h3>No attendees yet</h3>
+      <p>Add an attendee to an event to see them listed on the roster.</p>
+      <a href="{% url 'add-event-member' %}" class="btn btn--accent"><i class="fas fa-user-plus"></i> Add attendee</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

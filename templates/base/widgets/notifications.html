@@ -1,0 +1,15 @@
+{% if recent_notifications %}
+<div class="widget-list">
+  {% for n in recent_notifications|slice:":5" %}
+  <div class="widget-list-item">
+    <a href="{{ n.link|default:'#' }}" style="color:var(--ink); text-decoration:none; display:flex; align-items:center; gap:8px;">
+      <i class="fas {{ n.icon }}" style="color:var(--signal-dark); width:16px;"></i>
+      <span style="font-weight:{% if not n.is_read %}600{% else %}400{% endif %};">{{ n.title }}</span>
+    </a>
+    <span style="color:var(--slate); font-size:.72rem;">{{ n.created_date|timesince }} ago</span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="widget-empty">No notifications yet.</p>
+{% endif %}

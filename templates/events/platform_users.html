@@ -1,0 +1,51 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ page_title }}{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Platform</div>
+    <h1 class="page-header__title">{{ page_title }}</h1>
+    <p class="page-header__desc">{{ page_desc }}</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__body" style="padding:0;">
+    {% if accounts %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Joined</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for account in accounts %}
+          <tr>
+            <td class="cell-muted">{{ forloop.counter }}</td>
+            <td class="cell-primary"><a href="{% url 'community-profile' account.pk %}">{{ account.username }}</a></td>
+            <td>{{ account.email|default:"&mdash;" }}</td>
+            <td><span class="role-badge role-badge--{% if account.is_superuser or account.is_staff %}admin{% else %}{{ account.profile.role|default:'user' }}{% endif %}">{% if account.is_superuser or account.is_staff %}Admin{% else %}{{ account.profile.get_role_display|default:"User" }}{% endif %}</span></td>
+            <td>{{ account.date_joined|date:"M d, Y" }}</td>
+            <td><span class="status status--{% if account.is_active %}active{% else %}disabled{% endif %}">{% if account.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-users"></i>
+      <h3>No accounts found</h3>
+      <p>No accounts matching this view exist yet.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

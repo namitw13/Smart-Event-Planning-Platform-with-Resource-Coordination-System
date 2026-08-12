@@ -1,0 +1,91 @@
+{% load event_extras %}
+{% csrf_token %}
+<div class="panel-overlay" id="panelOverlay" data-panel-close></div>
+
+<aside class="customize-panel" id="customizePanel" aria-label="Customize dashboard">
+  <div class="customize-panel__header">
+    <h2><i class="fas fa-sliders-h"></i> Customize</h2>
+    <button type="button" class="customize-panel__close" data-panel-close aria-label="Close"><i class="fas fa-times"></i></button>
+  </div>
+
+  <div class="customize-panel__body">
+
+    <div class="customize-section">
+      <h3>Appearance</h3>
+      <div class="segmented" role="group" aria-label="Theme">
+        <button type="button" data-set-theme="light" class="{% if prefs.theme == 'light' %}is-active{% endif %}"><i class="fas fa-sun"></i> Light</button>
+        <button type="button" data-set-theme="dark" class="{% if prefs.theme == 'dark' %}is-active{% endif %}"><i class="fas fa-moon"></i> Dark</button>
+        <button type="button" data-set-theme="system" class="{% if prefs.theme == 'system' %}is-active{% endif %}"><i class="fas fa-desktop"></i> System</button>
+      </div>
+    </div>
+
+    <div class="customize-section">
+      <h3>Accent color</h3>
+      <div class="swatch-grid">
+        <button type="button" class="swatch swatch--orange {% if prefs.accent == 'orange' %}is-selected{% endif %}" data-set-accent="orange" title="Orange" aria-label="Orange accent"></button>
+        <button type="button" class="swatch swatch--blue {% if prefs.accent == 'blue' %}is-selected{% endif %}" data-set-accent="blue" title="Blue" aria-label="Blue accent"></button>
+        <button type="button" class="swatch swatch--purple {% if prefs.accent == 'purple' %}is-selected{% endif %}" data-set-accent="purple" title="Purple" aria-label="Purple accent"></button>
+        <button type="button" class="swatch swatch--green {% if prefs.accent == 'green' %}is-selected{% endif %}" data-set-accent="green" title="Green" aria-label="Green accent"></button>
+        <button type="button" class="swatch swatch--red {% if prefs.accent == 'red' %}is-selected{% endif %}" data-set-accent="red" title="Red" aria-label="Red accent"></button>
+        <button type="button" class="swatch swatch--teal {% if prefs.accent == 'teal' %}is-selected{% endif %}" data-set-accent="teal" title="Teal" aria-label="Teal accent"></button>
+        <button type="button" class="swatch swatch--dark {% if prefs.accent == 'dark' %}is-selected{% endif %}" data-set-accent="dark" title="Dark" aria-label="Dark accent"></button>
+      </div>
+    </div>
+
+    <div class="customize-section">
+      <h3>Density</h3>
+      <div class="segmented" role="group" aria-label="Density">
+        <button type="button" data-set-density="comfortable" class="{% if prefs.density == 'comfortable' %}is-active{% endif %}">Comfortable</button>
+        <button type="button" data-set-density="compact" class="{% if prefs.density == 'compact' %}is-active{% endif %}">Compact</button>
+      </div>
+    </div>
+
+    <div class="customize-section">
+      <h3>Sidebar</h3>
+      <div class="option-row">
+        <label for="sidebarCollapseToggle">Collapse sidebar</label>
+        <span class="toggle-switch">
+          <input type="checkbox" id="sidebarCollapseToggle" {% if prefs.sidebar_collapsed %}checked{% endif %}>
+          <span class="toggle-switch__track"></span>
+          <span class="toggle-switch__thumb"></span>
+        </span>
+      </div>
+      {% for field, label, css_class in pref_toggle_fields %}
+      <div class="option-row">
+        <label for="pref-{{ field }}">{{ label }}</label>
+        <span class="toggle-switch">
+          <input type="checkbox" id="pref-{{ field }}" data-pref-field="{{ field }}" data-css-class="{{ css_class }}" {% if pref_flags|get_item:field %}checked{% endif %}>
+          <span class="toggle-switch__track"></span>
+          <span class="toggle-switch__thumb"></span>
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="customize-section">
+      <h3>Dashboard widgets</h3>
+      <p style="font-size:.8rem;color:var(--slate);margin:0 0 10px;">Every widget stays listed here even when hidden &mdash; re-check to bring it back.</p>
+      {% for w in all_widgets %}
+      <div class="option-row">
+        <label for="widget-{{ w.key }}"><i class="fas {{ w.icon }}" style="width:16px;color:var(--slate);"></i> {{ w.title }}</label>
+        <form method="post" action="{% url 'widget-toggle' w.key %}" style="display:inline;">
+          {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+          <span class="toggle-switch">
+            <input type="checkbox" id="widget-{{ w.key }}" {% if w.visible %}checked{% endif %} onchange="this.form.submit()">
+            <span class="toggle-switch__track"></span>
+            <span class="toggle-switch__thumb"></span>
+          </span>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="customize-section">
+      <form method="post" action="{% url 'reset-preferences' %}" onsubmit="return confirm('Reset the dashboard to default theme, accent, layout and widgets?');">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+        <button type="submit" class="btn btn--danger" style="width:100%;justify-content:center;"><i class="fas fa-undo"></i> Reset dashboard to defaults</button>
+      </form>
+    </div>
+
+  </div>
+</aside>

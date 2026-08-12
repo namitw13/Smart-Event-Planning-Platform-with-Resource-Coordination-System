@@ -1,0 +1,30 @@
+{% extends 'base/base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Update Event Status{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Events</div>
+    <h1 class="page-header__title">Update status</h1>
+    <p class="page-header__desc">Change the current status of &ldquo;{{ object.name }}&rdquo;.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--ghost" href="{% url 'event-list' %}"><i class="fas fa-list"></i> Event list</a>
+  </div>
+</div>
+
+<div class="card form-card">
+  <div class="card__header"><h2>Status</h2></div>
+  <div class="card__body">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div class="form-actions">
+          <button class="btn btn--accent" type="submit"><i class="fas fa-check"></i> Update</button>
+          <a class="btn btn--ghost" href="{% url 'event-list' %}">Cancel</a>
+        </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}

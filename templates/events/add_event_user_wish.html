@@ -1,0 +1,30 @@
+{% extends 'base/base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Add To Wishlist{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Wishlist</div>
+    <h1 class="page-header__title">Add to wishlist</h1>
+    <p class="page-header__desc">Save an event to a user&rsquo;s wishlist.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--ghost" href="{% url 'event-wish-list' %}"><i class="fas fa-list"></i> Wishlisted events</a>
+  </div>
+</div>
+
+<div class="card form-card">
+  <div class="card__header"><h2>Wishlist entry</h2></div>
+  <div class="card__body">
+    <form method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div class="form-actions">
+          <button class="btn btn--accent" type="submit"><i class="fas fa-check"></i> Add to wishlist</button>
+          <a class="btn btn--ghost" href="{% url 'event-wish-list' %}">Cancel</a>
+        </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,52 @@
+{% load event_extras %}
+{% if events %}
+<div class="table-scroll">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Start date</th>
+        <th>End date</th>
+        <th>Venue</th>
+        <th>Approval</th>
+        <th>Status</th>
+        <th class="col-shrink">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for event in events %}
+      <tr>
+        <td class="cell-muted">{{ forloop.counter }}</td>
+        <td class="cell-primary">{{ event.name|capfirst }}</td>
+        <td>{{ event.category }}</td>
+        <td>{{ event.start_date }}</td>
+        <td>{{ event.end_date }}</td>
+        <td>{{ event.venue|capfirst }}</td>
+        <td><span class="status status--{{ event.approval_status|status_class }}">{{ event.get_approval_status_display }}</span></td>
+        <td>
+          <a href="{% url 'update-event-status' event.id %}" class="status status--{{ event.status|status_class }}">{{ event.status|title }}</a>
+        </td>
+        <td>
+          <div class="row-actions">
+            <a class="btn btn--ghost btn--icon" href="{% url 'event-detail' event.pk %}" title="View"><i class="fa fa-eye"></i></a>
+            {% if not event.is_completed %}
+            <a class="btn btn--ghost btn--icon" href="{% url 'event-edit' event.pk %}" title="Edit"><i class="fa fa-edit"></i></a>
+            <a class="btn btn--danger btn--icon" href="{% url 'event-delete' event.pk %}" title="Delete"><i class="fa fa-trash"></i></a>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <i class="fas fa-calendar-alt"></i>
+  <h3>No events yet</h3>
+  <p>Create your first event to see it listed here alongside its status and attendees.</p>
+  <a href="{% url 'event-create' %}" class="btn btn--accent"><i class="fas fa-plus"></i> New event</a>
+</div>
+{% endif %}

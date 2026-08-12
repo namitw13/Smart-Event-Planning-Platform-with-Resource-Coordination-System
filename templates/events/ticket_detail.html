@@ -1,0 +1,83 @@
+{% extends 'base/base.html' %}
+{% block title %}Ticket {{ ticket.ticket_id }}{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Digital Ticket</div>
+    <h1 class="page-header__title">{{ ticket.ticket_id }}</h1>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--ghost" href="javascript:window.print()"><i class="fas fa-print"></i> Print</a>
+    <a class="btn btn--ghost" href="{% url 'ticket-download-qr' ticket.ticket_uuid %}"><i class="fas fa-qrcode"></i> Download QR</a>
+    <a class="btn btn--accent" href="{% url 'ticket-download-pdf' ticket.ticket_uuid %}"><i class="fas fa-file-pdf"></i> Download PDF</a>
+  </div>
+</div>
+
+<div class="ticket-card">
+  <div class="ticket-card__band">
+    <h2>{{ ticket.event.name }}</h2>
+    <span class="status">{{ ticket.registration.get_attend_status_display }}</span>
+  </div>
+
+  <div class="ticket-card__body">
+    <div class="ticket-card__meta">
+      <div class="ticket-card__meta-item"><div class="label">Ticket ID</div><div class="value">{{ ticket.ticket_id }}</div></div>
+      <div class="ticket-card__meta-item"><div class="label">Event UID</div><div class="value">{{ ticket.event.uid }}</div></div>
+      <div class="ticket-card__meta-item"><div class="label">Participant</div><div class="value">{{ ticket.user.get_full_name|default:ticket.user.username }}</div></div>
+      <div class="ticket-card__meta-item"><div class="label">Email</div><div class="value">{{ ticket.user.email|default:"&mdash;" }}</div></div>
+      <div class="ticket-card__meta-item"><div class="label">Organizer</div><div class="value">{{ ticket.event.created_user.username|default:"&mdash;" }}</div></div>
+      <div class="ticket-card__meta-item"><div class="label">Event date</div><div class="value">{{ ticket.event.start_date }}</div></div>
+      <div class="ticket-card__meta-item"><div class="label">Event time</div><div class="value">{{ ticket.event.scheduled_status|title }}</div></div>
+      <div class="ticket-card__meta-item"><div class="label">Venue</div><div class="value">{{ ticket.event.venue }}</div></div>
+      <div class="ticket-card__meta-item"><div class="label">Ticket status</div><div class="value">{{ ticket.get_status_display }}{% if ticket.checked_in %} &middot; Checked in{% endif %}</div></div>
+      <div class="ticket-card__meta-item"><div class="label">Generated</div><div class="value">{{ ticket.generated_at|date:"M d, Y g:i A" }}</div></div>
+    </div>
+
+    <div class="ticket-card__qr">
+      <img src="{% url 'ticket-qr-image' ticket.ticket_uuid %}" alt="Ticket QR code">
+      <span class="ticket-code">{{ ticket.ticket_id }}</span>
+      {% if ticket.checked_in %}
+      <span class="status status--completed"><i class="fas fa-check"></i> Checked in {{ ticket.checked_in_at|date:"M d, g:i A" }}</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="ticket-card__perforation"></div>
+
+  <div class="ticket-card__body" style="grid-template-columns:1fr;padding-top:0;">
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="verificationToken"><i class="fas fa-key"></i> Verification token &mdash; paste this into QR Verification if you can't scan the image</label>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="verificationToken" class="form-control" value="{{ ticket.token }}" readonly onclick="this.select();" style="font-family:var(--font-mono);font-size:.82rem;">
+        <button type="button" class="btn btn--ghost" id="copyTokenBtn" style="flex-shrink:0;"><i class="fas fa-copy"></i> Copy</button>
+      </div>
+      <p class="helptext" id="copyTokenStatus" style="margin-top:6px;"></p>
+    </div>
+  </div>
+
+  <div class="ticket-card__footer">
+    <a class="btn btn--ghost" href="{% url 'event-detail' ticket.event.pk %}"><i class="fas fa-arrow-left"></i> Back to event</a>
+  </div>
+</div>
+
+<script>
+  document.getElementById('copyTokenBtn').addEventListener('click', function () {
+    var input = document.getElementById('verificationToken');
+    var status = document.getElementById('copyTokenStatus');
+    var text = input.value;
+    var done = function (ok) {
+      status.textContent = ok ? 'Copied to clipboard.' : 'Could not copy automatically \u2014 the token is selected, press Ctrl+C.';
+      setTimeout(function () { status.textContent = ''; }, 3000);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () {
+        input.select(); done(false);
+      });
+    } else {
+      input.select();
+      try { done(document.execCommand('copy')); } catch (e) { done(false); }
+    }
+  });
+</script>
+{% endblock content %}

@@ -1,0 +1,41 @@
+{% extends 'base/base.html' %}
+{% block title %}Invite Collaborator{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Community</div>
+    <h1 class="page-header__title">Invite a collaborator</h1>
+    <p class="page-header__desc">Send a collaboration request for &ldquo;{{ event.name }}&rdquo;. This adds them to your Community inbox &mdash; it doesn&rsquo;t change event access.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--ghost" href="{% url 'event-detail' event.pk %}"><i class="fas fa-arrow-left"></i> Back to event</a>
+  </div>
+</div>
+
+<div class="card form-card">
+  <div class="card__header"><h2>Send invitation</h2></div>
+  <div class="card__body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="to_user">Invite user</label>
+        <select name="to_user" id="to_user" required>
+          <option value="">Select a user&hellip;</option>
+          {% for u in users %}
+          <option value="{{ u.pk }}">{{ u.username }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="message">Message (optional)</label>
+        <textarea name="message" id="message" placeholder="Say a bit about what you'd like help with&hellip;"></textarea>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn--accent" type="submit"><i class="fas fa-paper-plane"></i> Send invitation</button>
+        <a class="btn btn--ghost" href="{% url 'event-detail' event.pk %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}

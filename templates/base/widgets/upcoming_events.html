@@ -1,0 +1,12 @@
+{% if upcoming_events %}
+<div class="widget-list">
+  {% for event in upcoming_events %}
+  <div class="widget-list-item">
+    <span><a href="{% url 'event-detail' event.pk %}" style="color:var(--ink); text-decoration:none; font-weight:600;">{{ event.name }}</a><br>
+      <span style="color:var(--slate); font-size:.76rem;">{{ event.start_date }} &middot; {{ event.venue }}</span></span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="widget-empty">No upcoming events.</p>
+{% endif %}

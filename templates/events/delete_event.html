@@ -1,0 +1,19 @@
+{% extends 'base/base.html' %}
+{% block title %}Delete Event{% endblock title %}
+
+{% block content %}
+<div class="card confirm-card">
+  <div class="card__body">
+    <div class="confirm-card__icon"><i class="fas fa-exclamation-triangle"></i></div>
+    <h2>Delete this event?</h2>
+    <p>You&rsquo;re about to permanently delete &ldquo;{{ object.name }}&rdquo; along with its image and agenda. This can&rsquo;t be undone.</p>
+    <form action="" method="post">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button class="btn btn--danger-solid" type="submit"><i class="fas fa-trash"></i> Delete event</button>
+        <a class="btn btn--ghost" href="{% url 'event-list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}

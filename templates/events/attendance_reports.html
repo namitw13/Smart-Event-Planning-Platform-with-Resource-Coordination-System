@@ -1,0 +1,75 @@
+{% extends 'base/base.html' %}
+{% block title %}Attendance Reports{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Platform</div>
+    <h1 class="page-header__title">Attendance reports</h1>
+    <p class="page-header__desc">Live stats across every event on the platform.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--accent" href="{% url 'qr-verification' %}"><i class="fas fa-qrcode"></i> Verify ticket</a>
+    <a class="btn btn--ghost" href="{% url 'all-tickets' %}"><i class="fas fa-ticket-alt"></i> All tickets</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div><div class="stat-card__value">{{ stats.registered }}</div><div class="stat-card__label">Registered participants</div></div>
+      <span class="stat-card__icon stat-card__icon--a"><i class="fas fa-users"></i></span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div><div class="stat-card__value">{{ stats.checked_in }}</div><div class="stat-card__label">Checked in</div></div>
+      <span class="stat-card__icon stat-card__icon--b"><i class="fas fa-user-check"></i></span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div><div class="stat-card__value">{{ stats.pending_checkins }}</div><div class="stat-card__label">Pending check-ins</div></div>
+      <span class="stat-card__icon stat-card__icon--c"><i class="fas fa-hourglass-half"></i></span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div><div class="stat-card__value">{{ stats.percentage }}%</div><div class="stat-card__label">Attendance rate</div></div>
+      <span class="stat-card__icon stat-card__icon--d"><i class="fas fa-chart-pie"></i></span>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header">
+    <h2>Recent check-ins</h2>
+    <span class="page-header__desc" style="margin:0;">{{ stats.pending_approval }} registration{{ stats.pending_approval|pluralize }} still pending approval</span>
+  </div>
+  <div class="card__body" style="padding:0;">
+    {% if recent_checkins %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Participant</th><th>Event</th><th>Checked in</th></tr></thead>
+        <tbody>
+          {% for ticket in recent_checkins %}
+          <tr>
+            <td class="cell-muted">{{ forloop.counter }}</td>
+            <td class="cell-primary">{{ ticket.user.username }}</td>
+            <td>{{ ticket.event.name }}</td>
+            <td>{{ ticket.checked_in_at|date:"M d, g:i A" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-user-check"></i>
+      <h3>No check-ins yet</h3>
+      <p>Checked-in attendees will show up here.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

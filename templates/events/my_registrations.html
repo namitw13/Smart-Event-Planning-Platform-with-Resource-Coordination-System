@@ -1,0 +1,67 @@
+{% extends 'base/base.html' %}
+{% load event_extras %}
+{% block title %}My Registrations{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Events</div>
+    <h1 class="page-header__title">My registrations</h1>
+    <p class="page-header__desc">Events you&rsquo;ve registered to attend.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--accent" href="{% url 'browse-events' %}"><i class="fas fa-calendar-alt"></i> Browse events</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header"><h2>Your registrations</h2></div>
+  <div class="card__body" style="padding:0;">
+    {% if registrations %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Event</th>
+            <th>Attend status</th>
+            <th class="col-shrink">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for reg in registrations %}
+          <tr>
+            <td class="cell-muted">{{ forloop.counter }}</td>
+            <td class="cell-primary"><a href="{% url 'event-detail' reg.event.pk %}">{{ reg.event }}</a></td>
+            <td><span class="status status--{{ reg.attend_status|status_class }}">{{ reg.attend_status|title }}</span></td>
+            <td>
+              {% if reg.attend_status != 'cancelled' %}
+              <form class="inline-action-form" method="post" action="{% url 'event-cancel-registration' reg.event.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'my-registrations' %}">
+                <button type="submit" class="btn btn--danger btn--sm"><i class="fa fa-times"></i> Cancel</button>
+              </form>
+              {% else %}
+              <form class="inline-action-form" method="post" action="{% url 'event-register' reg.event.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'my-registrations' %}">
+                <button type="submit" class="btn btn--ghost btn--sm"><i class="fa fa-check"></i> Re-register</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-calendar-alt"></i>
+      <h3>No registrations yet</h3>
+      <p>Browse events and register for the ones you want to attend.</p>
+      <a href="{% url 'browse-events' %}" class="btn btn--accent"><i class="fas fa-calendar-alt"></i> Browse events</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

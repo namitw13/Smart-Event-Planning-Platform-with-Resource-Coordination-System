@@ -1,0 +1,55 @@
+{% extends 'base/base.html' %}
+{% load event_extras %}
+{% block title %}Coin Ledger{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Rewards</div>
+    <h1 class="page-header__title">Coin ledger</h1>
+    <p class="page-header__desc">Every coin award, who received it and where it came from.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--accent" href="{% url 'create-user-mark' %}"><i class="fas fa-coins"></i> Award coins</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header"><h2>Ledger</h2></div>
+  <div class="card__body" style="padding:0;">
+    {% if usermark %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>User</th>
+            <th>Gain type</th>
+            <th>Coins</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for usermark in usermark %}
+          <tr>
+            <td class="cell-muted">{{ forloop.counter }}</td>
+            <td class="cell-primary">{{ usermark.user }}</td>
+            <td>{{ usermark.gain_type|title }}</td>
+            <td><span class="ticket-code"><i class="fas fa-coins"></i> {{ usermark.gain_coin }}</span></td>
+            <td><span class="status status--{{ usermark.status|status_class }}">{{ usermark.status|title }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-coins"></i>
+      <h3>No coins awarded yet</h3>
+      <p>Award coins to a user for attending an event or another contribution.</p>
+      <a href="{% url 'create-user-mark' %}" class="btn btn--accent"><i class="fas fa-coins"></i> Award coins</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

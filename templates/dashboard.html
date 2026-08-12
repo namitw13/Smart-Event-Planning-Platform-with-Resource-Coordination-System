@@ -1,0 +1,236 @@
+{% extends 'base/base.html' %}
+{% load event_extras %}
+{% block title %}Dashboard{% endblock title %}
+
+{% block content %}
+
+{% if role == 'admin' %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Overview</div>
+    <h1 class="page-header__title">Dashboard</h1>
+    <p class="page-header__desc">A platform-wide snapshot of categories, events and attendees.</p>
+  </div>
+  <div class="page-header__actions">
+    <a href="{% url 'event-create' %}" class="btn btn--accent"><i class="fas fa-plus"></i> New event</a>
+    <a href="{% url 'create-event-category' %}" class="btn btn--ghost"><i class="fas fa-plus"></i> New category</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div>
+        <div class="stat-card__value">{{ event_ctg|default:0 }}</div>
+        <div class="stat-card__label">Event categories</div>
+      </div>
+      <span class="stat-card__icon stat-card__icon--a"><i class="fas fa-tags"></i></span>
+    </div>
+    <a href="{% url 'event-category-list' %}" class="stat-card__link">More info <i class="fas fa-arrow-right"></i></a>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div>
+        <div class="stat-card__value">{{ event|default:0 }}</div>
+        <div class="stat-card__label">Total events</div>
+      </div>
+      <span class="stat-card__icon stat-card__icon--b"><i class="fas fa-calendar-alt"></i></span>
+    </div>
+    <a href="{% url 'event-list' %}" class="stat-card__link">More info <i class="fas fa-arrow-right"></i></a>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div>
+        <div class="stat-card__value">{{ user|default:0 }}</div>
+        <div class="stat-card__label">User registrations</div>
+      </div>
+      <span class="stat-card__icon stat-card__icon--c"><i class="fas fa-users"></i></span>
+    </div>
+    <a href="{% url 'all-users' %}" class="stat-card__link">More info <i class="fas fa-arrow-right"></i></a>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div>
+        <div class="stat-card__value">{{ complete_event|default:0 }}</div>
+        <div class="stat-card__label">Completed events</div>
+      </div>
+      <span class="stat-card__icon stat-card__icon--d"><i class="fas fa-check-circle"></i></span>
+    </div>
+    <a href="{% url 'complete-event' %}" class="stat-card__link">More info <i class="fas fa-arrow-right"></i></a>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div>
+        <div class="stat-card__value">{{ pending_approvals|default:0 }}</div>
+        <div class="stat-card__label">Pending approvals</div>
+      </div>
+      <span class="stat-card__icon stat-card__icon--c"><i class="fas fa-clipboard-check"></i></span>
+    </div>
+    <a href="{% url 'pending-approvals' %}" class="stat-card__link">More info <i class="fas fa-arrow-right"></i></a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header">
+    <h2>Event list</h2>
+    <a href="{% url 'event-list' %}" class="btn btn--ghost btn--sm">View all</a>
+  </div>
+  <div class="card__body" style="padding:0;">
+    {% include 'base/_dashboard_event_table.html' %}
+  </div>
+</div>
+
+{% elif role == 'organizer' %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Overview</div>
+    <h1 class="page-header__title">Dashboard</h1>
+    <p class="page-header__desc">A snapshot of the events you organize.</p>
+  </div>
+  <div class="page-header__actions">
+    <a href="{% url 'event-create' %}" class="btn btn--accent"><i class="fas fa-plus"></i> New event</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div>
+        <div class="stat-card__value">{{ event|default:0 }}</div>
+        <div class="stat-card__label">Your events</div>
+      </div>
+      <span class="stat-card__icon stat-card__icon--b"><i class="fas fa-calendar-alt"></i></span>
+    </div>
+    <a href="{% url 'my-events' %}" class="stat-card__link">More info <i class="fas fa-arrow-right"></i></a>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div>
+        <div class="stat-card__value">{{ attendee_count|default:0 }}</div>
+        <div class="stat-card__label">Attendees across your events</div>
+      </div>
+      <span class="stat-card__icon stat-card__icon--a"><i class="fas fa-users"></i></span>
+    </div>
+    <a href="{% url 'join-event-list' %}" class="stat-card__link">More info <i class="fas fa-arrow-right"></i></a>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div>
+        <div class="stat-card__value">{{ complete_event|default:0 }}</div>
+        <div class="stat-card__label">Completed events</div>
+      </div>
+      <span class="stat-card__icon stat-card__icon--d"><i class="fas fa-check-circle"></i></span>
+    </div>
+    <a href="{% url 'complete-event' %}" class="stat-card__link">More info <i class="fas fa-arrow-right"></i></a>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div>
+        <div class="stat-card__value">{{ pending_approvals|default:0 }}</div>
+        <div class="stat-card__label">Awaiting Admin approval</div>
+      </div>
+      <span class="stat-card__icon stat-card__icon--c"><i class="fas fa-hourglass-half"></i></span>
+    </div>
+    <a href="{% url 'my-events' %}" class="stat-card__link">More info <i class="fas fa-arrow-right"></i></a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header">
+    <h2>Your events</h2>
+    <a href="{% url 'my-events' %}" class="btn btn--ghost btn--sm">View all</a>
+  </div>
+  <div class="card__body" style="padding:0;">
+    {% include 'base/_dashboard_event_table.html' %}
+  </div>
+</div>
+
+{% else %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Overview</div>
+    <h1 class="page-header__title">Dashboard</h1>
+    <p class="page-header__desc">Your registrations and wishlist at a glance.</p>
+  </div>
+  <div class="page-header__actions">
+    <a href="{% url 'browse-events' %}" class="btn btn--accent"><i class="fas fa-calendar-alt"></i> Browse events</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div>
+        <div class="stat-card__value">{{ registration_count|default:0 }}</div>
+        <div class="stat-card__label">Your registrations</div>
+      </div>
+      <span class="stat-card__icon stat-card__icon--b"><i class="fas fa-user-check"></i></span>
+    </div>
+    <a href="{% url 'my-registrations' %}" class="stat-card__link">More info <i class="fas fa-arrow-right"></i></a>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div>
+        <div class="stat-card__value">{{ wishlist_count|default:0 }}</div>
+        <div class="stat-card__label">Wishlisted events</div>
+      </div>
+      <span class="stat-card__icon stat-card__icon--a"><i class="fas fa-heart"></i></span>
+    </div>
+    <a href="{% url 'my-wishlist' %}" class="stat-card__link">More info <i class="fas fa-arrow-right"></i></a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header">
+    <h2>Events you might like</h2>
+    <a href="{% url 'browse-events' %}" class="btn btn--ghost btn--sm">Browse all</a>
+  </div>
+  <div class="card__body" style="padding:0;">
+    {% if events %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr><th>#</th><th>Name</th><th>Category</th><th>Start date</th><th>Status</th><th class="col-shrink">Action</th></tr>
+        </thead>
+        <tbody>
+          {% for event in events %}
+          <tr>
+            <td class="cell-muted">{{ forloop.counter }}</td>
+            <td class="cell-primary"><a href="{% url 'event-detail' event.pk %}">{{ event.name }}</a></td>
+            <td>{{ event.category }}</td>
+            <td>{{ event.start_date }}</td>
+            <td><span class="status status--{{ event.status|status_class }}">{{ event.status|title }}</span></td>
+            <td><a class="btn btn--ghost btn--sm" href="{% url 'event-detail' event.pk %}"><i class="fa fa-eye"></i> View</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-calendar-alt"></i>
+      <h3>No events to show yet</h3>
+      <p>Check back soon, or browse the full catalogue.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% if widgets %}
+<div class="widget-grid">
+  {% for w in widgets %}
+  {% include 'base/_widget_card.html' %}
+  {% endfor %}
+</div>
+{% endif %}
+
+{% endblock content %}

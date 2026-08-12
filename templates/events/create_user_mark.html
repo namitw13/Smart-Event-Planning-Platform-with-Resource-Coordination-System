@@ -1,0 +1,30 @@
+{% extends 'base/base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Award Coins{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Rewards</div>
+    <h1 class="page-header__title">Award coins</h1>
+    <p class="page-header__desc">Assign coins to a user for an event or other contribution.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--ghost" href="{% url 'user-mark' %}"><i class="fas fa-list"></i> Coin ledger</a>
+  </div>
+</div>
+
+<div class="card form-card">
+  <div class="card__header"><h2>Coin award</h2></div>
+  <div class="card__body">
+    <form method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div class="form-actions">
+          <button class="btn btn--accent" type="submit"><i class="fas fa-coins"></i> Award coins</button>
+          <a class="btn btn--ghost" href="{% url 'user-mark' %}">Cancel</a>
+        </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}

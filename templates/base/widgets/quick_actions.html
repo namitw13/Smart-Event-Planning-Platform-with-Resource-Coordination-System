@@ -1,0 +1,18 @@
+<div class="quick-apps-grid" style="padding:0;">
+  {% if user_role == 'admin' %}
+  <a class="quick-app" href="{% url 'event-create' %}"><i class="fas fa-plus"></i><span>New event</span></a>
+  <a class="quick-app" href="{% url 'create-event-category' %}"><i class="fas fa-tags"></i><span>New category</span></a>
+  <a class="quick-app" href="{% url 'job-category-list' %}"><i class="fas fa-briefcase"></i><span>Job categories</span></a>
+  <a class="quick-app" href="{% url 'user-mark' %}"><i class="fas fa-coins"></i><span>Coin ledger</span></a>
+  {% elif user_role == 'organizer' %}
+  <a class="quick-app" href="{% url 'event-create' %}"><i class="fas fa-plus"></i><span>New event</span></a>
+  <a class="quick-app" href="{% url 'my-events' %}"><i class="fas fa-calendar-alt"></i><span>My events</span></a>
+  <a class="quick-app" href="{% url 'join-event-list' %}"><i class="fas fa-users"></i><span>Roster</span></a>
+  <a class="quick-app" href="{% url 'community' %}"><i class="fas fa-user-friends"></i><span>Community</span></a>
+  {% else %}
+  <a class="quick-app" href="{% url 'browse-events' %}"><i class="fas fa-calendar-alt"></i><span>Browse events</span></a>
+  <a class="quick-app" href="{% url 'my-registrations' %}"><i class="fas fa-user-check"></i><span>My registrations</span></a>
+  <a class="quick-app" href="{% url 'my-wishlist' %}"><i class="fas fa-heart"></i><span>Wishlist</span></a>
+  <a class="quick-app" href="{% url 'community' %}"><i class="fas fa-user-friends"></i><span>Community</span></a>
+  {% endif %}
+</div>

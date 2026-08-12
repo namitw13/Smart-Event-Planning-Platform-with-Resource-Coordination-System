@@ -1,0 +1,12 @@
+{% if recent_registrations %}
+<div class="widget-list">
+  {% for reg in recent_registrations %}
+  <div class="widget-list-item">
+    <span><strong>{{ reg.user.username }}</strong> &mdash; {{ reg.event.name }}</span>
+    <span class="status status--{{ reg.attend_status }}" style="font-size:.66rem;">{{ reg.attend_status|title }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="widget-empty">No registrations yet.</p>
+{% endif %}

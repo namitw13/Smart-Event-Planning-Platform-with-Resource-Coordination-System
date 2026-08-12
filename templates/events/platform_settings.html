@@ -1,0 +1,54 @@
+{% extends 'base/base.html' %}
+{% block title %}Platform Settings{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Platform</div>
+    <h1 class="page-header__title">Platform settings</h1>
+    <p class="page-header__desc">Overview of this Eventory instance.</p>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div><div class="stat-card__value">{{ stats.users }}</div><div class="stat-card__label">Total users</div></div>
+      <span class="stat-card__icon stat-card__icon--a"><i class="fas fa-users"></i></span>
+    </div>
+    <a href="{% url 'all-users' %}" class="stat-card__link">View all <i class="fas fa-arrow-right"></i></a>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div><div class="stat-card__value">{{ stats.organizers }}</div><div class="stat-card__label">Organizers</div></div>
+      <span class="stat-card__icon stat-card__icon--b"><i class="fas fa-user-tie"></i></span>
+    </div>
+    <a href="{% url 'all-organizers' %}" class="stat-card__link">View all <i class="fas fa-arrow-right"></i></a>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div><div class="stat-card__value">{{ stats.categories }}</div><div class="stat-card__label">Event categories</div></div>
+      <span class="stat-card__icon stat-card__icon--c"><i class="fas fa-tags"></i></span>
+    </div>
+    <a href="{% url 'event-category-list' %}" class="stat-card__link">View all <i class="fas fa-arrow-right"></i></a>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div><div class="stat-card__value">{{ stats.events }}</div><div class="stat-card__label">Total events</div></div>
+      <span class="stat-card__icon stat-card__icon--d"><i class="fas fa-calendar-alt"></i></span>
+    </div>
+    <a href="{% url 'event-list' %}" class="stat-card__link">View all <i class="fas fa-arrow-right"></i></a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header"><h2>General</h2></div>
+  <div class="card__body">
+    <div class="detail-meta" style="margin-top:0;">
+      <div class="detail-meta__item"><div class="detail-meta__label">Platform name</div><div class="detail-meta__value">Eventory</div></div>
+      <div class="detail-meta__item"><div class="detail-meta__label">Job categories</div><div class="detail-meta__value">{{ stats.job_categories }}</div></div>
+    </div>
+    <p class="prose" style="margin-top:16px;margin-bottom:0;">Editable platform-wide settings (branding, email, security policy) aren&rsquo;t implemented yet &mdash; this page is a real, working overview built to be extended with those controls next. For account-level changes right now, use <a href="/admin/">Django admin</a>.</p>
+  </div>
+</div>
+{% endblock content %}

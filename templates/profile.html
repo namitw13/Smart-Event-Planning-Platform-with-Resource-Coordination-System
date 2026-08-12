@@ -1,0 +1,48 @@
+{% extends 'base/base.html' %}
+{% block title %}Profile{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Account</div>
+    <h1 class="page-header__title">Your profile</h1>
+    <p class="page-header__desc">Update your name and email address.</p>
+  </div>
+</div>
+
+<div class="card form-card">
+  <div class="card__header">
+    <h2>Account details</h2>
+    <span class="role-badge role-badge--{{ profile.role }}">{{ profile.get_role_display }}</span>
+  </div>
+  <div class="card__body">
+    <div class="detail-meta" style="margin-top:0;">
+      <div class="detail-meta__item">
+        <div class="detail-meta__label">Username</div>
+        <div class="detail-meta__value">{{ request.user.username }}</div>
+      </div>
+      <div class="detail-meta__item">
+        <div class="detail-meta__label">Member since</div>
+        <div class="detail-meta__value">{{ request.user.date_joined|date:"M d, Y" }}</div>
+      </div>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="{{ form.full_name.id_for_label }}">Full name</label>
+        {{ form.full_name }}
+        {% if form.full_name.errors %}<ul class="errorlist">{% for e in form.full_name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.email.id_for_label }}">Email</label>
+        {{ form.email }}
+        {% if form.email.errors %}<ul class="errorlist">{% for e in form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="form-actions">
+        <button class="btn btn--accent" type="submit"><i class="fas fa-check"></i> Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}

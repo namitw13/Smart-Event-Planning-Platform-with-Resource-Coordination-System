@@ -1,0 +1,150 @@
+{% extends 'base/base.html' %}
+{% load event_extras %}
+{% block title %}Financial Dashboard{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Finance</div>
+    <h1 class="page-header__title">{% if user_role == 'admin' %}Financial dashboard{% else %}My financial dashboard{% endif %}</h1>
+    <p class="page-header__desc">{% if user_role == 'admin' %}Platform-wide budget, expense, and sponsorship totals.{% else %}Budget, expense, and sponsorship totals across your own events.{% endif %}</p>
+  </div>
+  <div class="page-header__actions">
+    {% if user_role == 'admin' %}
+    <a class="btn btn--ghost" href="{% url 'pending-expenses' %}"><i class="fas fa-file-invoice-dollar"></i> Pending expenses</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div>
+        <div class="stat-card__value">&#8377;{{ total_allocated|floatformat:0 }}</div>
+        <div class="stat-card__label">{% if user_role == 'admin' %}Total event budgets{% else %}My event budgets{% endif %}</div>
+      </div>
+      <span class="stat-card__icon stat-card__icon--a"><i class="fas fa-wallet"></i></span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div>
+        <div class="stat-card__value">&#8377;{{ total_approved_expenses|floatformat:0 }}</div>
+        <div class="stat-card__label">Total approved expenses</div>
+      </div>
+      <span class="stat-card__icon stat-card__icon--b"><i class="fas fa-receipt"></i></span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div>
+        <div class="stat-card__value">{{ pending_expense_count }}</div>
+        <div class="stat-card__label">Pending expense approvals</div>
+      </div>
+      <span class="stat-card__icon stat-card__icon--c"><i class="fas fa-hourglass-half"></i></span>
+    </div>
+    {% if user_role == 'admin' %}<a href="{% url 'pending-expenses' %}" class="stat-card__link">Review <i class="fas fa-arrow-right"></i></a>{% endif %}
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div>
+        <div class="stat-card__value">&#8377;{{ confirmed_sponsorship_revenue|floatformat:0 }}</div>
+        <div class="stat-card__label">Confirmed sponsorship revenue</div>
+      </div>
+      <span class="stat-card__icon stat-card__icon--d"><i class="fas fa-handshake"></i></span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__top">
+      <div>
+        <div class="stat-card__value {% if remaining_budget < 0 %}is-negative{% endif %}">&#8377;{{ remaining_budget|floatformat:0 }}</div>
+        <div class="stat-card__label">Remaining budget</div>
+      </div>
+      <span class="stat-card__icon stat-card__icon--a"><i class="fas fa-scale-balanced"></i></span>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header"><h2>{% if user_role == 'admin' %}Events with financial data{% else %}My events with financial data{% endif %}</h2></div>
+  <div class="card__body" style="padding:0;">
+    {% if events_with_budget %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th>Event</th><th>Allocated</th><th>Actual expenses</th><th>Sponsorship revenue</th><th>Remaining</th><th class="col-shrink">Actions</th></tr></thead>
+        <tbody>
+          {% for event in events_with_budget %}
+          <tr>
+            <td class="cell-primary">{{ event.name }}</td>
+            <td>&#8377;{{ event.budget.allocated_budget|floatformat:2 }}</td>
+            <td>&#8377;{{ event.budget.actual_expenses|floatformat:2 }}</td>
+            <td>&#8377;{{ event.budget.confirmed_sponsorship_revenue|floatformat:2 }}</td>
+            <td class="{% if event.budget.remaining_budget < 0 %}cell-danger{% endif %}">&#8377;{{ event.budget.remaining_budget|floatformat:2 }}</td>
+            <td><a class="btn btn--ghost btn--sm" href="{% url 'event-financials' event.pk %}">View</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-wallet"></i>
+      <h3>No budgets set yet</h3>
+      <p>{% if user_role == 'admin' %}Open an event and set its budget to see it here.{% else %}Ask an Admin to allocate a budget for one of your events.{% endif %}</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+  <div class="card">
+    <div class="card__header"><h2>Recent expenses</h2></div>
+    <div class="card__body" style="padding:0;">
+      {% if recent_expenses %}
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Expense</th><th>Event</th><th>Amount</th><th>Approval</th></tr></thead>
+          <tbody>
+            {% for expense in recent_expenses %}
+            <tr>
+              <td class="cell-primary">{{ expense.name }}</td>
+              <td><a href="{% url 'event-financials' expense.event.pk %}">{{ expense.event.name }}</a></td>
+              <td>&#8377;{{ expense.amount|floatformat:2 }}</td>
+              <td><span class="status status--{{ expense.approval_status|status_class }}">{{ expense.get_approval_status_display }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><i class="fas fa-receipt"></i><h3>No expenses yet</h3></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__header"><h2>Recent sponsorships</h2></div>
+    <div class="card__body" style="padding:0;">
+      {% if recent_sponsorships %}
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Sponsor</th><th>Event</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for sponsorship in recent_sponsorships %}
+            <tr>
+              <td class="cell-primary">{{ sponsorship.sponsor_name }}</td>
+              <td><a href="{% url 'event-financials' sponsorship.event.pk %}">{{ sponsorship.event.name }}</a></td>
+              <td>&#8377;{{ sponsorship.amount|floatformat:2 }}</td>
+              <td><span class="status status--{{ sponsorship.status|status_class }}">{{ sponsorship.get_status_display }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><i class="fas fa-handshake"></i><h3>No sponsorships yet</h3></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock content %}

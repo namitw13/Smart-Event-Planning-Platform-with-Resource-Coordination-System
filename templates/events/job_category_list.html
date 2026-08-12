@@ -1,0 +1,55 @@
+{% extends 'base/base.html' %}
+{% block title %}Job Categories{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Categories</div>
+    <h1 class="page-header__title">Job categories</h1>
+    <p class="page-header__desc">Professions/departments an event can be tagged for &mdash; required on every event.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--accent" href="{% url 'create-job-category' %}"><i class="fas fa-plus"></i> New job category</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header"><h2>All job categories</h2></div>
+  <div class="card__body" style="padding:0;">
+    {% if job_category %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th class="col-shrink">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for jc in job_category %}
+          <tr>
+            <td class="cell-muted">{{ forloop.counter }}</td>
+            <td class="cell-primary">{{ jc.name }}</td>
+            <td>
+              <div class="row-actions">
+                <a class="btn btn--ghost btn--icon" href="{% url 'edit-job-category' jc.pk %}" title="Edit"><i class="fa fa-edit"></i></a>
+                <a class="btn btn--danger btn--icon" href="{% url 'delete-job-category' jc.pk %}" title="Delete"><i class="fa fa-trash"></i></a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-briefcase"></i>
+      <h3>No job categories yet</h3>
+      <p>Every event needs one of these &mdash; add at least one before creating an event.</p>
+      <a href="{% url 'create-job-category' %}" class="btn btn--accent"><i class="fas fa-plus"></i> New job category</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

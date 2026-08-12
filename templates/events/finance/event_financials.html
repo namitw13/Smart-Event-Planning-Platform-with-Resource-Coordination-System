@@ -1,0 +1,213 @@
+{% extends 'base/base.html' %}
+{% load event_extras %}
+{% block title %}{{ event.name }} — Financials{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">{{ event.name }}</div>
+    <h1 class="page-header__title">Event financials</h1>
+    <p class="page-header__desc">Budget, expenses, and sponsorships for this event &mdash; amounts in &#8377; (INR).</p>
+  </div>
+  <div class="page-header__actions">
+    {% if can_manage_budget %}
+    <a class="btn btn--ghost" href="{% url 'manage-event-budget' event.pk %}"><i class="fas fa-wallet"></i> {% if budget %}Edit budget{% else %}Set budget{% endif %}</a>
+    {% endif %}
+    <a class="btn btn--ghost" href="{% url 'event-detail' event.pk %}"><i class="fas fa-arrow-left"></i> Back to event</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header"><h2>Budget summary</h2></div>
+  <div class="card__body">
+    {% if budget %}
+    <div class="stat-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
+      <div class="finance-metric">
+        <div class="finance-metric__label">Allocated budget</div>
+        <div class="finance-metric__value">&#8377;{{ budget.allocated_budget|floatformat:2 }}</div>
+      </div>
+      <div class="finance-metric">
+        <div class="finance-metric__label">Planned expenses</div>
+        <div class="finance-metric__value">&#8377;{{ budget.planned_expenses|floatformat:2 }}</div>
+      </div>
+      <div class="finance-metric">
+        <div class="finance-metric__label">Actual (approved) expenses</div>
+        <div class="finance-metric__value">&#8377;{{ budget.actual_expenses|floatformat:2 }}</div>
+      </div>
+      <div class="finance-metric">
+        <div class="finance-metric__label">Confirmed sponsorship revenue</div>
+        <div class="finance-metric__value">&#8377;{{ budget.confirmed_sponsorship_revenue|floatformat:2 }}</div>
+      </div>
+      <div class="finance-metric">
+        <div class="finance-metric__label">Remaining budget</div>
+        <div class="finance-metric__value {% if budget.remaining_budget < 0 %}is-negative{% endif %}">&#8377;{{ budget.remaining_budget|floatformat:2 }}</div>
+      </div>
+      <div class="finance-metric">
+        <div class="finance-metric__label">Net balance</div>
+        <div class="finance-metric__value {% if budget.net_balance < 0 %}is-negative{% endif %}">&#8377;{{ budget.net_balance|floatformat:2 }}</div>
+      </div>
+    </div>
+
+    <div style="margin-top:18px;">
+      <div style="display:flex;justify-content:space-between;font-size:.82rem;color:var(--slate);margin-bottom:2px;">
+        <span>Budget utilization</span>
+        <span>{{ budget.utilization_percent|floatformat:1 }}%</span>
+      </div>
+      <div class="budget-bar">
+        <div class="budget-bar__fill {% if budget.is_over_budget %}is-over{% elif budget.is_near_budget %}is-warning{% endif %}"
+             style="width:{{ budget.utilization_percent|floatformat:1 }}%;max-width:100%;"></div>
+      </div>
+      {% if budget.is_over_budget %}
+      <div class="budget-warning budget-warning--red"><i class="fas fa-exclamation-triangle"></i> Budget exceeded &mdash; approved expenses are over the allocated budget.</div>
+      {% elif budget.is_near_budget %}
+      <div class="budget-warning budget-warning--amber"><i class="fas fa-exclamation-circle"></i> Budget utilization is high.</div>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-wallet"></i>
+      <h3>No budget set yet</h3>
+      <p>{% if can_manage_budget %}Set an allocated budget to start tracking utilization.{% else %}An Admin hasn&rsquo;t allocated a budget for this event yet. You can still add expenses and sponsorships.{% endif %}</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header">
+    <h2>Expenses</h2>
+    <div class="page-header__actions" style="margin:0;">
+      <a class="btn btn--ghost btn--sm" href="{% url 'export-expenses-csv' event.pk %}"><i class="fas fa-file-csv"></i> Export CSV</a>
+      {% if can_edit_event_finances %}
+      <a class="btn btn--accent btn--sm" href="{% url 'expense-create' event.pk %}"><i class="fas fa-plus"></i> Add expense</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card__body" style="padding:0;">
+    {% if expenses %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Expense</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Date</th>
+            <th>Payment</th>
+            <th>Approval</th>
+            <th>Created by</th>
+            <th class="col-shrink">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for expense in expenses %}
+          <tr>
+            <td class="cell-primary">{{ expense.name }}</td>
+            <td>{{ expense.category_label }}</td>
+            <td>&#8377;{{ expense.amount|floatformat:2 }}</td>
+            <td>{{ expense.date }}</td>
+            <td><span class="status status--{{ expense.payment_status|status_class }}">{{ expense.get_payment_status_display }}</span></td>
+            <td>
+              <span class="status status--{{ expense.approval_status|status_class }}" title="{% if expense.rejection_reason %}{{ expense.rejection_reason }}{% endif %}">{{ expense.get_approval_status_display }}</span>
+            </td>
+            <td class="cell-muted">{{ expense.created_user.username|default:"—" }}</td>
+            <td>
+              <div class="row-actions" style="flex-wrap:wrap;gap:6px;">
+                {% if user_role == 'admin' and expense.approval_status == 'pending' %}
+                <form method="post" action="{% url 'approve-expense' expense.pk %}" style="display:inline;">
+                  {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+                  <button type="submit" class="btn btn--accent btn--icon" title="Approve"><i class="fa fa-check"></i></button>
+                </form>
+                <details style="display:inline-block;">
+                  <summary class="btn btn--danger btn--icon" style="display:inline-flex;cursor:pointer;list-style:none;" title="Reject"><i class="fa fa-times"></i></summary>
+                  <form method="post" action="{% url 'reject-expense' expense.pk %}" style="margin-top:6px;min-width:200px;">
+                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+                    <textarea name="reason" class="form-control" rows="2" placeholder="Reason" style="width:100%;margin-bottom:6px;"></textarea>
+                    <button type="submit" class="btn btn--danger btn--sm" style="width:100%;justify-content:center;">Confirm reject</button>
+                  </form>
+                </details>
+                {% endif %}
+                {% if user_role == 'admin' or expense.can_be_edited_by_organizer and can_edit_event_finances %}
+                <a class="btn btn--ghost btn--icon" href="{% url 'expense-edit' expense.pk %}" title="Edit"><i class="fa fa-edit"></i></a>
+                <a class="btn btn--danger btn--icon" href="{% url 'expense-delete' expense.pk %}" title="Delete"><i class="fa fa-trash"></i></a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-receipt"></i>
+      <h3>No expenses yet</h3>
+      <p>Add an expense to start tracking spend for this event.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header">
+    <h2>Sponsorships</h2>
+    <div class="page-header__actions" style="margin:0;">
+      <a class="btn btn--ghost btn--sm" href="{% url 'export-sponsorships-csv' event.pk %}"><i class="fas fa-file-csv"></i> Export CSV</a>
+      {% if can_edit_event_finances %}
+      <a class="btn btn--accent btn--sm" href="{% url 'sponsorship-create' event.pk %}"><i class="fas fa-plus"></i> Add sponsorship</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card__body" style="padding:0;">
+    {% if sponsorships %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Sponsor</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th class="col-shrink">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for sponsorship in sponsorships %}
+          <tr>
+            <td class="cell-primary">{{ sponsorship.sponsor_name }}</td>
+            <td>{{ sponsorship.sponsorship_type|default:"—" }}</td>
+            <td>&#8377;{{ sponsorship.amount|floatformat:2 }}</td>
+            <td><span class="status status--{{ sponsorship.status|status_class }}">{{ sponsorship.get_status_display }}</span></td>
+            <td>{{ sponsorship.created_date|date:"M j, Y" }}</td>
+            <td>
+              <div class="row-actions">
+                {% if can_edit_event_finances %}
+                <a class="btn btn--ghost btn--icon" href="{% url 'sponsorship-edit' sponsorship.pk %}" title="Edit"><i class="fa fa-edit"></i></a>
+                <a class="btn btn--danger btn--icon" href="{% url 'sponsorship-delete' sponsorship.pk %}" title="Delete"><i class="fa fa-trash"></i></a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-handshake"></i>
+      <h3>No sponsorships yet</h3>
+      <p>Add a sponsor record and mark it Confirmed once funds are secured.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if budget %}
+<div class="card">
+  <div class="card__body">
+    <a class="btn btn--ghost btn--sm" href="{% url 'export-financial-summary-csv' event.pk %}"><i class="fas fa-file-csv"></i> Export financial summary CSV</a>
+  </div>
+</div>
+{% endif %}
+{% endblock content %}

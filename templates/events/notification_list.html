@@ -1,0 +1,62 @@
+{% extends 'base/base.html' %}
+{% block title %}Notifications{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Account</div>
+    <h1 class="page-header__title">Notifications</h1>
+    <p class="page-header__desc">Your complete notification history.</p>
+  </div>
+  <div class="page-header__actions">
+    <form method="post" action="{% url 'notifications-mark-all-read' %}">
+      {% csrf_token %}<input type="hidden" name="next" value="{% url 'notification-list' %}">
+      <button type="submit" class="btn btn--ghost"><i class="fas fa-check-double"></i> Mark all as read</button>
+    </form>
+    <form method="post" action="{% url 'notifications-clear' %}" onsubmit="return confirm('Clear all notifications? This can\u2019t be undone.');">
+      {% csrf_token %}<input type="hidden" name="next" value="{% url 'notification-list' %}">
+      <button type="submit" class="btn btn--danger"><i class="fas fa-trash"></i> Clear all</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__body" style="padding:0;">
+    {% if notifications %}
+    <div>
+      {% for n in notifications %}
+      <div class="notif-item {% if not n.is_read %}is-unread{% endif %}" style="padding:16px 22px; text-decoration:none;">
+        <a href="{{ n.link|default:'#' }}" style="display:flex; gap:10px; flex:1; min-width:0; text-decoration:none; color:inherit;">
+          <span class="notif-item__icon"><i class="fas {{ n.icon }}"></i></span>
+          <span>
+            <span class="notif-item__title" style="font-size:.9rem;">{{ n.title }}</span><br>
+            {% if n.description %}<span class="notif-item__desc" style="font-size:.82rem;">{{ n.description }}</span><br>{% endif %}
+            <span class="notif-item__time">{{ n.created_date|date:"M d, Y \a\t g:i A" }}</span>
+          </span>
+        </a>
+        {% if not n.is_read %}
+        <form method="post" action="{% url 'notification-read' n.pk %}" style="display:inline; flex-shrink:0;">
+          {% csrf_token %}<input type="hidden" name="next" value="{% url 'notification-list' %}">
+          <button type="submit" class="btn btn--ghost btn--sm" title="Mark as read"><i class="fas fa-check"></i></button>
+        </form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% if is_paginated %}
+    <div style="display:flex; justify-content:center; gap:10px; padding:18px;">
+      {% if page_obj.has_previous %}<a class="btn btn--ghost btn--sm" href="?page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+      <span style="align-self:center; font-size:.82rem; color:var(--slate);">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}<a class="btn btn--ghost btn--sm" href="?page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-bell"></i>
+      <h3>No notifications yet</h3>
+      <p>Registering for events, updating your wishlist, and other activity will show up here.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,61 @@
+{% extends 'base/base.html' %}
+{% load event_extras %}
+{% block title %}My Wishlist{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Events</div>
+    <h1 class="page-header__title">My wishlist</h1>
+    <p class="page-header__desc">Events you&rsquo;ve saved for later.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--accent" href="{% url 'browse-events' %}"><i class="fas fa-calendar-alt"></i> Browse events</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__header"><h2>Saved events</h2></div>
+  <div class="card__body" style="padding:0;">
+    {% if wishlist %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Event</th>
+            <th>Category</th>
+            <th>Start date</th>
+            <th class="col-shrink">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for wish in wishlist %}
+          <tr>
+            <td class="cell-muted">{{ forloop.counter }}</td>
+            <td class="cell-primary"><a href="{% url 'event-detail' wish.event.pk %}">{{ wish.event }}</a></td>
+            <td>{{ wish.event.category }}</td>
+            <td>{{ wish.event.start_date }}</td>
+            <td>
+              <form class="inline-action-form" method="post" action="{% url 'event-wishlist-toggle' wish.event.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'my-wishlist' %}">
+                <button type="submit" class="btn btn--danger btn--sm"><i class="fa fa-heart-broken"></i> Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-heart"></i>
+      <h3>Your wishlist is empty</h3>
+      <p>Browse events and tap the heart icon to save one for later.</p>
+      <a href="{% url 'browse-events' %}" class="btn btn--accent"><i class="fas fa-calendar-alt"></i> Browse events</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock content %}

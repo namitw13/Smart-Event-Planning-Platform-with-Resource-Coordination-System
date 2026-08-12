@@ -1,0 +1,41 @@
+{% extends 'base/base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}New Event{% endblock title %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header__eyebrow">Events</div>
+    <h1 class="page-header__title">New event</h1>
+    <p class="page-header__desc">Set the details and a cover image.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--ghost" href="{% url 'event-list' %}"><i class="fas fa-list"></i> Event list</a>
+  </div>
+</div>
+
+<div class="card form-card">
+  <div class="card__header"><h2>Event details</h2></div>
+  <div class="card__body">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div class="form-actions">
+          {% if user_role == 'admin' %}
+          <button class="btn btn--accent" type="submit"><i class="fas fa-check"></i> Create event</button>
+          {% else %}
+          <button class="btn btn--ghost" type="submit" name="submit_action" value="draft"><i class="fas fa-save"></i> Save as draft</button>
+          <button class="btn btn--accent" type="submit" name="submit_action" value="submit"><i class="fas fa-paper-plane"></i> Submit for approval</button>
+          {% endif %}
+          <a class="btn btn--ghost" href="{% url 'event-list' %}">Cancel</a>
+        </div>
+        {% if user_role != 'admin' %}
+        <p class="prose" style="margin-top:12px;margin-bottom:0;">
+          <i class="fas fa-info-circle"></i> New events go through <strong>Planning &rarr; Approval &rarr; Execution &rarr; Completion</strong>.
+          Save as a draft to keep editing, or submit it straight to an Admin for review.
+        </p>
+        {% endif %}
+    </form>
+  </div>
+</div>
+{% endblock content %}

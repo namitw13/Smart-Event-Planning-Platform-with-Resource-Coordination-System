@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  {% load static %}
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Eventory</title>
+  {% include 'base/header.html' %}
+</head>
+<body>
+  <div class="auth-shell">
+
+    <div class="auth-visual">
+      <div class="auth-visual__brand">
+        <span class="brand-mark">E</span>
+        <div>
+          <div class="brand-word">Eventory</div>
+          <div class="brand-sub">Event Ops</div>
+        </div>
+      </div>
+
+      <div>
+        <p class="auth-visual__quote">Every category, RSVP and coin award &mdash; one roster, always up to date.</p>
+        <span class="auth-visual__ticket"><i class="fas fa-ticket-alt"></i> ADMIN&nbsp;&middot;&nbsp;ORGANIZER&nbsp;&middot;&nbsp;USER</span>
+      </div>
+
+      <div class="auth-visual__foot">Eventory &middot; Event Management System</div>
+    </div>
+
+    <div class="auth-form-wrap">
+      <div class="auth-card">
+        <h1>Welcome back</h1>
+        <p class="sub">Sign in to manage or take part in events.</p>
+
+        {% if messages %}
+          {% for message in messages %}
+            <div class="auth-error {% if message.tags == 'success' %}auth-error--success{% endif %}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+
+        {% if form.non_field_errors %}
+          {% for error in form.non_field_errors %}
+            <div class="auth-error">{{ error }}</div>
+          {% endfor %}
+        {% endif %}
+
+        <form action="" method="post" novalidate id="login-form">
+          {% csrf_token %}
+
+          <div class="field-icon-wrap">
+            <i class="fas fa-envelope"></i>
+            {{ form.username }}
+          </div>
+          {% if form.username.errors %}<p class="field-error">{{ form.username.errors|striptags }}</p>{% endif %}
+
+          <div class="field-icon-wrap">
+            <i class="fas fa-lock"></i>
+            {{ form.password }}
+          </div>
+          {% if form.password.errors %}<p class="field-error">{{ form.password.errors|striptags }}</p>{% endif %}
+
+          <div class="auth-remember">
+            <label for="remember">
+              <input type="checkbox" id="remember" name="remember">
+              Remember me
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn--primary auth-submit" id="login-submit">Sign in</button>
+        </form>
+
+        <p class="auth-switch">Don&rsquo;t have an account? <a href="{% url 'signup' %}">Create one</a></p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    document.getElementById('login-form').addEventListener('submit', function () {
+      var btn = document.getElementById('login-submit');
+      btn.disabled = true;
+      btn.textContent = 'Signing in\u2026';
+    });
+  </script>
+</body>
+</html>
