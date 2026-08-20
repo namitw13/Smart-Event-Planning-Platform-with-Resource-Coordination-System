@@ -416,57 +416,6 @@ QR Verification at Event
   ↓
 Attendance
 ```
-
-------------------------------------------------------------------------
-
-# 🛡️ Permission Model
-
-  Feature                    Admin     Organizer    User
-  ------------------------ ---------- ------------ ------
-  Manage all events            ✅          ❌        ❌
-  Create events                ✅          ✅        ❌
-  Approve events               ✅          ❌        ❌
-  Manage own events            ✅          ✅        ❌
-  Register for events          ❌          ❌        ✅
-  Wishlist                  Optional    Optional     ✅
-  Approve registrations        ✅      Own events    ❌
-  View participants            ✅      Own events    ❌
-  QR verification              ✅      Own events    ❌
-  Attendance management        ✅      Own events    ❌
-  Budget management            ✅      Own events    ❌
-  Expense approval             ✅          ❌        ❌
-  Sponsorship management       ✅      Own events    ❌
-  Platform settings            ✅          ❌        ❌
-
-All important permissions are enforced on the backend rather than
-relying only on frontend visibility.
-
-------------------------------------------------------------------------
-
-# 🗃️ Data & Local Development
-
-The project is intended to be runnable locally using Django.
-
-Local development generally uses:
-
-``` text
-Django
-   ↓
-Application Models
-   ↓
-Local Database
-```
-
-Database configuration depends on the current project settings.
-
-Do not commit:
-
--   `db.sqlite3`
--   `.env`
--   passwords
--   API keys
--   private credentials
-
 ------------------------------------------------------------------------
 
 # 📦 Useful Django Commands
@@ -521,61 +470,6 @@ python manage.py send_event_reminders
 
 ------------------------------------------------------------------------
 
-# 🧹 Recommended `.gitignore`
-
-Before pushing the project to GitHub, make sure files such as these are
-ignored:
-
-``` gitignore
-__pycache__/
-*.py[cod]
-*.log
-
-venv/
-env/
-.venv/
-
-.env
-.env.*
-
-db.sqlite3
-media/
-staticfiles/
-
-.vscode/
-.idea/
-
-*.zip
-*.rar
-*.7z
-
-.DS_Store
-Thumbs.db
-```
-
-------------------------------------------------------------------------
-
-# 🗺️ Current Development Scope
-
-The implemented platform currently focuses on:
-
--   Event management
--   Event lifecycle
--   Event approval
--   Registration
--   Digital tickets
--   QR verification
--   Attendance
--   Notifications
--   Community interactions
--   Dashboard customization
--   Event financial management
-
-Additional requirements can be added in future development phases
-without changing the core architecture.
-
-------------------------------------------------------------------------
-
 ## 👨‍💻 Development Notes
 
 This project is designed primarily as a local Django application for
@@ -586,13 +480,6 @@ are intentionally outside the current project scope.
 
 ------------------------------------------------------------------------
 
-## 📄 License
-
-Add the appropriate project license here if this project is intended for
-public distribution.
-
-------------------------------------------------------------------------
-
-### Built with ❤️ using Django
+### Built by Namit Jalihal using Django
 
 **Event Management Platform**
