@@ -233,30 +233,6 @@ Attendance
 
 ------------------------------------------------------------------------
 
-# 🛡️ Permission Model
-
-  Feature                    Admin     Organizer    User
-  ------------------------ ---------- ------------ ------
-  Manage all events            ✅          ❌        ❌
-  Create events                ✅          ✅        ❌
-  Approve events               ✅          ❌        ❌
-  Manage own events            ✅          ✅        ❌
-  Register for events          ❌          ❌        ✅
-  Wishlist                  Optional    Optional     ✅
-  Approve registrations        ✅      Own events    ❌
-  View participants            ✅      Own events    ❌
-  QR verification              ✅      Own events    ❌
-  Attendance management        ✅      Own events    ❌
-  Budget management            ✅      Own events    ❌
-  Expense approval             ✅          ❌        ❌
-  Sponsorship management       ✅      Own events    ❌
-  Platform settings            ✅          ❌        ❌
-
-All important permissions are enforced on the backend rather than
-relying only on frontend visibility.
-
-------------------------------------------------------------------------
-
 # 🗃️ Data & Local Development
 
 The project is intended to be runnable locally using Django.
