@@ -234,3 +234,115 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 });
+
+/**
+ * Platform Guide chatbot — fetches from the local, role-aware
+ * chatbot_reply/chatbot_bootstrap endpoints (events/chatbot_views.py).
+ * No external API is called from here or from the backend.
+ */
+document.addEventListener('DOMContentLoaded', function () {
+  var fab = document.getElementById('chatbotToggle');
+  var panel = document.getElementById('chatbotPanel');
+  if (!fab || !panel) { return; } // not authenticated / not present on this page
+
+  var closeBtn = document.getElementById('chatbotClose');
+  var messagesEl = document.getElementById('chatbotMessages');
+  var suggestionsEl = document.getElementById('chatbotSuggestions');
+  var form = document.getElementById('chatbotForm');
+  var input = document.getElementById('chatbotInput');
+  var csrfInput = document.querySelector('input[name=csrfmiddlewaretoken]');
+  var csrfToken = csrfInput ? csrfInput.value : '';
+  var bootstrapped = false;
+  var history = []; // {from: 'user'|'bot', text: '...'} — sent back for multi-turn context
+
+  function addMessage(text, from) {
+    var el = document.createElement('div');
+    el.className = 'chatbot-msg chatbot-msg--' + from;
+    el.textContent = text;
+    messagesEl.appendChild(el);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    history.push({ from: from, text: text });
+    if (history.length > 12) { history = history.slice(-12); }
+    return el;
+  }
+
+  function addBotAnswer(text, link) {
+    var el = addMessage(text || "Sorry, I don't have an answer for that.", 'bot');
+    if (link) {
+      var a = document.createElement('a');
+      a.href = link;
+      a.textContent = 'Take me there \u2192';
+      el.appendChild(document.createElement('br'));
+      el.appendChild(a);
+    }
+  }
+
+  function renderSuggestions(list) {
+    suggestionsEl.innerHTML = '';
+    (list || []).forEach(function (item) {
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chatbot-chip';
+      chip.textContent = item.question;
+      chip.addEventListener('click', function () { sendMessage(item.question); });
+      suggestionsEl.appendChild(chip);
+    });
+  }
+
+  function sendMessage(text) {
+    text = (text || '').trim();
+    if (!text) { return; }
+    addMessage(text, 'user');
+    input.value = '';
+    fetch('/events/chatbot/reply/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+      body: JSON.stringify({ message: text, history: history.slice(0, -1) }),
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        addBotAnswer(data.reply, data.link);
+        renderSuggestions(data.suggestions);
+      })
+      .catch(function () {
+        addBotAnswer("Sorry, something went wrong reaching the guide. Please try again.", null);
+      });
+  }
+
+  function openPanel() {
+    panel.classList.add('is-open');
+    panel.setAttribute('aria-hidden', 'false');
+    fab.setAttribute('aria-expanded', 'true');
+    fab.classList.add('is-hidden');
+    if (!bootstrapped) {
+      bootstrapped = true;
+      fetch('/events/chatbot/bootstrap/')
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          addMessage(data.welcome, 'bot');
+          renderSuggestions(data.suggestions);
+        })
+        .catch(function () {
+          addMessage("Hi! I'm your Event Platform Guide.", 'bot');
+        });
+    }
+    input.focus();
+  }
+
+  function closePanel() {
+    panel.classList.remove('is-open');
+    panel.setAttribute('aria-hidden', 'true');
+    fab.setAttribute('aria-expanded', 'false');
+    fab.classList.remove('is-hidden');
+  }
+
+  fab.addEventListener('click', openPanel);
+  closeBtn.addEventListener('click', closePanel);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && panel.classList.contains('is-open')) { closePanel(); }
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    sendMessage(input.value);
+  });
+});

@@ -6,7 +6,6 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.models import User
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
@@ -15,7 +14,7 @@ from events.models import EventCategory, Event, EventMember, EventUserWishList, 
 from events.permissions import get_role
 from events.notify import notify
 from events.prefs_meta import ROLE_WIDGETS, WIDGET_META, BOOLEAN_PREF_FIELDS, reset_preference
-from .forms import LoginForm, SignUpForm, ProfileForm
+from .forms import LoginForm, SignUpForm, ProfileForm, ChangePasswordForm
 
 
 def _visible_widgets(request, role):
@@ -188,7 +187,7 @@ def profile_page(request):
 @login_required(login_url='login')
 def change_password_page(request):
     if request.method == 'POST':
-        form = PasswordChangeForm(request.user, request.POST)
+        form = ChangePasswordForm(request.user, request.POST)
         if form.is_valid():
             user = form.save()
             update_session_auth_hash(request, user)  # keep the session alive after password change
@@ -196,7 +195,7 @@ def change_password_page(request):
             notify(request.user, 'account_update', 'Your password was changed')
             return redirect('profile')
     else:
-        form = PasswordChangeForm(request.user)
+        form = ChangePasswordForm(request.user)
     return render(request, 'change_password.html', {'form': form})
 
 

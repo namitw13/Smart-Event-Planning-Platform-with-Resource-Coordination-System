@@ -207,7 +207,7 @@
             <td class="cell-primary"><a href="{% url 'event-detail' event.pk %}">{{ event.name }}</a></td>
             <td>{{ event.category }}</td>
             <td>{{ event.start_date }}</td>
-            <td><span class="status status--{{ event.status|status_class }}">{{ event.status|title }}</span></td>
+            <td><span class="status status--{{ event.lifecycle_label|status_class }}" title="Manual status: {{ event.status|title }}">{{ event.lifecycle_label }}</span></td>
             <td><a class="btn btn--ghost btn--sm" href="{% url 'event-detail' event.pk %}"><i class="fa fa-eye"></i> View</a></td>
           </tr>
           {% endfor %}

@@ -1,0 +1,23 @@
+{% extends 'base/base.html' %}
+{% block title %}Delete Completed Event{% endblock title %}
+
+{% block content %}
+<div class="card confirm-card">
+  <div class="card__body">
+    <div class="confirm-card__icon"><i class="fas fa-exclamation-triangle"></i></div>
+    <h2>Permanently delete this completed event?</h2>
+    <p>
+      Are you sure you want to permanently delete <strong>&ldquo;{{ event.name }}&rdquo;</strong>?
+      This will also remove its registrations, digital tickets, attendance records,
+      wishlist entries, and financial records (expenses/sponsorships). This action cannot be undone.
+    </p>
+    <form action="" method="post">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button class="btn btn--danger-solid" type="submit"><i class="fas fa-trash"></i> Permanently delete</button>
+        <a class="btn btn--ghost" href="{% url 'complete-event' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}

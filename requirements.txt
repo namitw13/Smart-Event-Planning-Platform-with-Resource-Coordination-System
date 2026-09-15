@@ -15,3 +15,5 @@ sqlparse==0.4.4
 qrcode[pil]
 pyzbar
 reportlab
+python-dotenv
+google-genai

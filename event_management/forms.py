@@ -2,6 +2,29 @@ from django import forms
 from django.contrib.auth.models import User
 
 
+from django.contrib.auth.forms import PasswordChangeForm
+
+
+class ChangePasswordForm(PasswordChangeForm):
+    """Same Django auth/hashing machinery as PasswordChangeForm — only the
+    labels and error text are customized to the exact wording requested,
+    since Django's stock messages ("Your old password was entered
+    incorrectly...", "The two password fields didn't match.") don't match."""
+    error_messages = {
+        **PasswordChangeForm.error_messages,
+        'password_incorrect': 'Current password is incorrect.',
+        'password_mismatch': 'New passwords do not match.',
+    }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['old_password'].label = 'Current password'
+        self.fields['new_password1'].label = 'New password'
+        self.fields['new_password2'].label = 'Confirm new password'
+        for field in self.fields.values():
+            field.widget.attrs.setdefault('autocomplete', 'off')
+
+
 class LoginForm(forms.Form):
     username = forms.CharField(widget=forms.TextInput(attrs={
         'class': 'form-control',

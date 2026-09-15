@@ -188,15 +188,38 @@ class EventCreateView(LoginRequiredMixin, RoleRequiredMixin, CreateView):
         return reverse_lazy('my-events') if is_organizer(self.request.user) else reverse_lazy('event-list')
 
 
+def _is_completed_q():
+    """Q object matching Event.effective_status == 'completed' at the
+    database level: not in a manual cancel/deleted/disabled state, and
+    either explicitly marked completed or past its end_date. Kept as one
+    definition so 'what counts as completed' can never drift between the
+    places that need to filter on it (My Events, All Events, Completed
+    Events all use this exact same rule)."""
+    from django.utils import timezone
+    today = timezone.now().date()
+    not_manually_locked = ~Q(status__in=['cancel', 'deleted', 'disabled'])
+    return not_manually_locked & (Q(status='completed') | Q(end_date__lt=today))
+
+
+def exclude_completed(qs):
+    return qs.exclude(_is_completed_q())
+
+
 class EventListView(LoginRequiredMixin, RoleRequiredMixin, ListView):
-    """Full management list — every event, with edit/delete. Admin only;
-    Organizers use 'My Events' (their own), Users use 'Browse Events'
-    (read-only, with Register/Wishlist)."""
+    """Full management list — active/upcoming/ongoing events, with
+    edit/delete. Admin only; Organizers use 'My Events' (their own),
+    Users use 'Browse Events' (read-only, with Register/Wishlist).
+    Completed events are deliberately excluded here — they live in their
+    own 'Completed Events' section (CompleteEventList) instead, so an
+    event never has to be found in two different management lists."""
     login_url = 'login'
     allowed_roles = ['admin']
     model = Event
     template_name = 'events/event_list.html'
     context_object_name = 'events'
+
+    def get_queryset(self):
+        return exclude_completed(Event.objects.all()).order_by('-id')
 
 
 class MyEventListView(LoginRequiredMixin, RoleRequiredMixin, ListView):
@@ -207,7 +230,8 @@ class MyEventListView(LoginRequiredMixin, RoleRequiredMixin, ListView):
     context_object_name = 'events'
 
     def get_queryset(self):
-        return Event.objects.filter(created_user=self.request.user).order_by('-id')
+        qs = Event.objects.filter(created_user=self.request.user)
+        return exclude_completed(qs).order_by('-id')
 
 
 class BrowseEventListView(LoginRequiredMixin, ListView):
@@ -490,6 +514,8 @@ def toggle_wishlist(request, pk):
             wish.delete()
             messages.success(request, f'Removed "{event.name}" from your wishlist.')
             notify(request.user, 'wishlist_removed', f'Removed "{event.name}" from wishlist')
+        elif event.registration_locked or not event.is_approved:
+            messages.error(request, f'"{event.name}" is no longer available to wishlist.')
         else:
             EventUserWishList.objects.create(
                 event=event, user=request.user, status='active',
@@ -664,14 +690,31 @@ class CompleteEventList(LoginRequiredMixin, RoleRequiredMixin, ListView):
     context_object_name = 'events'
 
     def get_queryset(self):
-        from django.utils import timezone
-        today = timezone.now().date()
-        qs = Event.objects.filter(
-            Q(status='completed') | Q(end_date__lt=today)
-        ).filter(approval_status='approved').exclude(status__in=['cancel', 'deleted', 'disabled'])
+        qs = Event.objects.filter(_is_completed_q()).filter(approval_status='approved')
         if is_organizer(self.request.user):
             qs = qs.filter(created_user=self.request.user)
-        return qs
+        return qs.order_by('-end_date')
+
+
+@role_required('admin')
+def delete_completed_event(request, pk):
+    """Only an Admin may permanently delete a Completed event — Organizers
+    can view their own completed events' history but never delete them.
+    Related records (registrations, tickets, wishlist entries, finance
+    records) all CASCADE off Event already, so this is a single safe
+    delete rather than a manual multi-table teardown; Notifications don't
+    have a FK to Event (they store a plain link string) so they're
+    unaffected and remain as history."""
+    event = get_object_or_404(Event, pk=pk)
+    if not event.is_completed:
+        messages.error(request, f'"{event.name}" isn\u2019t a completed event.')
+        return safe_redirect(request, fallback='complete-event')
+    if request.method == 'POST':
+        name = event.name
+        event.delete()
+        messages.success(request, f'Permanently deleted completed event "{name}".')
+        return redirect('complete-event')
+    return render(request, 'events/delete_completed_event.html', {'event': event})
 
 
 class AbsenseUserList(LoginRequiredMixin, RoleRequiredMixin, ListView):

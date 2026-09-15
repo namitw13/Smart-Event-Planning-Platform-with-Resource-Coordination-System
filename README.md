@@ -1,224 +1,40 @@
-# 🎟️ Event Management Platform
+# Django Event Management System.
 
-A full-stack **Django-based Event Management Platform** designed to
-manage the complete event lifecycle --- from event creation and approval
-to attendee registration, digital tickets, QR-based verification,
-attendance tracking, notifications, and event finances.
+## How To Setup On Linux
+1. Clone This Project `git clone https://github.com/sajib1066/django-event-management.git`
+2. Go to Project Directory `cd django-event-management`
+3. Create a Virtual Environment `python3 -m venv env`
+4. Activate Virtual Environment `source env/bin/activate`
+5. Install Requirements Package `pip install -r requirements.txt`
+6. Migrate Database `python manage.py migrate`
+7. Create Super User `python manage.py createsuperuser`
+8. Finally Run The Project `python manage.py runserver`
 
-The platform supports three primary roles:
+## Preview
+![event-management](https://user-images.githubusercontent.com/39632170/88448650-d641af80-ce61-11ea-85e1-dc256d1e8155.png)
 
--   👑 **Admin** --- Platform-wide management and approvals
--   🎯 **Organizer** --- Create and manage their own events
--   👤 **User** --- Discover events, register, wishlist, and manage
-    tickets
+## Phase 4: Gemini chatbot, camera QR scan, analytics dashboard
 
-------------------------------------------------------------------------
+### Gemini API key setup (optional but recommended)
+The Platform Guide chatbot understands natural-language questions when a
+Gemini API key is configured. Without one, it still works using its
+original local FAQ matcher — nothing breaks.
 
-## ✨ Key Features
+1. Go to **Google AI Studio**: https://aistudio.google.com/apikey
+2. Sign in with a Google account and click **Create API key**.
+3. Copy the key.
+4. In the project root (same folder as `manage.py`), copy `.env.example` to `.env`:
+   ```
+   cp .env.example .env
+   ```
+5. Open `.env` and set:
+   ```
+   GEMINI_API_KEY=your_actual_key_here
+   ```
+6. `.env` is already listed in `.gitignore` — it will not be committed.
 
-### 🔐 Role-Based Authentication
-
--   Admin, Organizer, and User roles
--   User/Organizer signup
--   Secure login with validation and error messages
--   Backend-enforced role permissions
--   Organizers can only manage their own events
-
-### 📅 Event Management
-
--   Create, edit, and manage events
--   Event categories and descriptions
--   Event scheduling and capacity management
--   Unique Event UID validation
--   Duplicate event prevention
--   Event approval workflow
--   Event lifecycle management:
-    -   Pending Approval
-    -   Approved / Upcoming
-    -   Ongoing
-    -   Completed
-    -   Rejected
-    -   Cancelled
--   Automatic event status transitions
--   Completed-event registration and modification restrictions
-
-### 📝 Registration & Wishlist
-
--   Browse available events
--   Event registration and cancellation
--   Registration approval/rejection
--   Duplicate registration prevention
--   User registration history
--   Add/remove events from wishlist
--   Dedicated wishlist page
-
-### 🎫 Digital Tickets & QR Verification
-
--   Automatic digital ticket generation
--   Unique ticket IDs
--   QR code generation
--   Downloadable ticket PDF
--   Standalone QR code download
--   Manual QR token verification
--   QR image verification
--   Duplicate check-in prevention
-
-### 📍 Attendance Tracking
-
--   QR-based attendance verification
--   Mark attendee as present
--   Check-in timestamp
--   Attendance status
--   Attendance statistics
--   Registered vs checked-in reporting
-
-### 🔔 Notifications
-
--   Registration notifications
--   Wishlist notifications
--   Event approval/rejection notifications
--   Event cancellation/completion notifications
--   Community notifications
--   Upcoming event reminders
--   Event-start reminders
--   Duplicate scheduled notification prevention
-
-### 🤝 Community & Connections
-
--   Collaborator invitations
--   Volunteer requests
--   Accept/reject interactions
--   Community-related notifications
-
-### 🎨 Dashboard Customization
-
--   Light / Dark / System themes
--   Accent color customization
--   Dashboard widget visibility
--   Sidebar customization
--   Sidebar collapse/expand
--   Layout and density options
--   Persistent user preferences
--   Reset dashboard configuration
-
-### 💰 Event Finance Management
-
--   Event budgets
--   Expense management
--   Expense categories
--   Expense approval workflow
--   Sponsorship management
--   Sponsorship revenue tracking
--   Budget utilization
--   Remaining budget calculation
--   Financial summaries
--   Expense, sponsorship, and financial CSV exports
-
-------------------------------------------------------------------------
-
-## 🏗️ Project Structure
-
-The project follows a Django application structure.
-
-``` text
-django-event-management/
-│
-├── manage.py
-├── requirements.txt
-│
-├── <Django applications>/
-│   ├── models.py
-│   ├── views.py
-│   ├── urls.py
-│   ├── forms.py
-│   └── ...
-│
-├── templates/
-├── static/
-├── media/
-└── ...
+### New dependency install
 ```
-
-The exact app/folder names may vary depending on the current project
-structure.
-
-------------------------------------------------------------------------
-
-# 🚀 Getting Started
-
-## Prerequisites
-
-Make sure you have installed:
-
--   Python 3.10+ recommended
--   pip
--   Git
-
-Check your Python installation:
-
-``` bash
-python --version
-```
-
-Check pip:
-
-``` bash
-pip --version
-```
-
-------------------------------------------------------------------------
-
-## 1. Clone the Repository
-
-``` bash
-git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-```
-
-Move into the project:
-
-``` bash
-cd YOUR_REPOSITORY
-```
-
-------------------------------------------------------------------------
-
-## 2. Create a Virtual Environment
-
-### Windows
-
-``` bash
-python -m venv venv
-```
-
-Activate it:
-
-``` bash
-venv\Scripts\activate
-```
-
-### macOS / Linux
-
-``` bash
-python3 -m venv venv
-```
-
-Activate it:
-
-``` bash
-source venv/bin/activate
-```
-
-Once activated, your terminal should show something similar to:
-
-``` text
-(venv)
-```
-
-------------------------------------------------------------------------
-
-## 3. Install Dependencies
-
-``` bash
 pip install -r requirements.txt
 ```
 
@@ -416,6 +232,57 @@ QR Verification at Event
   ↓
 Attendance
 ```
+
+------------------------------------------------------------------------
+
+# 🛡️ Permission Model
+
+  Feature                    Admin     Organizer    User
+  ------------------------ ---------- ------------ ------
+  Manage all events            ✅          ❌        ❌
+  Create events                ✅          ✅        ❌
+  Approve events               ✅          ❌        ❌
+  Manage own events            ✅          ✅        ❌
+  Register for events          ❌          ❌        ✅
+  Wishlist                  Optional    Optional     ✅
+  Approve registrations        ✅      Own events    ❌
+  View participants            ✅      Own events    ❌
+  QR verification              ✅      Own events    ❌
+  Attendance management        ✅      Own events    ❌
+  Budget management            ✅      Own events    ❌
+  Expense approval             ✅          ❌        ❌
+  Sponsorship management       ✅      Own events    ❌
+  Platform settings            ✅          ❌        ❌
+
+All important permissions are enforced on the backend rather than
+relying only on frontend visibility.
+
+------------------------------------------------------------------------
+
+# 🗃️ Data & Local Development
+
+The project is intended to be runnable locally using Django.
+
+Local development generally uses:
+
+``` text
+Django
+   ↓
+Application Models
+   ↓
+Local Database
+```
+
+Database configuration depends on the current project settings.
+
+Do not commit:
+
+-   `db.sqlite3`
+-   `.env`
+-   passwords
+-   API keys
+-   private credentials
+
 ------------------------------------------------------------------------
 
 # 📦 Useful Django Commands
@@ -470,6 +337,61 @@ python manage.py send_event_reminders
 
 ------------------------------------------------------------------------
 
+# 🧹 Recommended `.gitignore`
+
+Before pushing the project to GitHub, make sure files such as these are
+ignored:
+
+``` gitignore
+__pycache__/
+*.py[cod]
+*.log
+
+venv/
+env/
+.venv/
+
+.env
+.env.*
+
+db.sqlite3
+media/
+staticfiles/
+
+.vscode/
+.idea/
+
+*.zip
+*.rar
+*.7z
+
+.DS_Store
+Thumbs.db
+```
+
+------------------------------------------------------------------------
+
+# 🗺️ Current Development Scope
+
+The implemented platform currently focuses on:
+
+-   Event management
+-   Event lifecycle
+-   Event approval
+-   Registration
+-   Digital tickets
+-   QR verification
+-   Attendance
+-   Notifications
+-   Community interactions
+-   Dashboard customization
+-   Event financial management
+
+Additional requirements can be added in future development phases
+without changing the core architecture.
+
+------------------------------------------------------------------------
+
 ## 👨‍💻 Development Notes
 
 This project is designed primarily as a local Django application for
@@ -480,6 +402,13 @@ are intentionally outside the current project scope.
 
 ------------------------------------------------------------------------
 
-### Built by Namit Jalihal using Django
+## 📄 License
+
+Add the appropriate project license here if this project is intended for
+public distribution.
+
+------------------------------------------------------------------------
+
+### Built with ❤️ using Django
 
 **Event Management Platform**

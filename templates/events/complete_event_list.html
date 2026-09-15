@@ -24,6 +24,8 @@
             <th>#</th>
             <th>Name</th>
             <th>Category</th>
+            <th>Ended</th>
+            <th class="col-shrink">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -32,6 +34,16 @@
             <td class="cell-muted">{{ forloop.counter }}</td>
             <td class="cell-primary"><a href="{% url 'event-detail' event.id %}">{{ event.name }}</a></td>
             <td>{{ event.category }}</td>
+            <td>{{ event.end_date }}</td>
+            <td>
+              <div class="row-actions">
+                <a class="btn btn--ghost btn--icon" href="{% url 'event-detail' event.id %}" title="View details"><i class="fa fa-eye"></i></a>
+                <a class="btn btn--ghost btn--icon" href="{% url 'event-financials' event.id %}" title="Financials"><i class="fa fa-wallet"></i></a>
+                {% if user_role == 'admin' %}
+                <a class="btn btn--danger btn--icon" href="{% url 'delete-completed-event' event.id %}" title="Delete permanently"><i class="fa fa-trash"></i></a>
+                {% endif %}
+              </div>
+            </td>
           </tr>
           {% endfor %}
         </tbody>

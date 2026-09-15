@@ -1,0 +1,27 @@
+{% if request.user.is_authenticated %}
+<button type="button" id="chatbotToggle" class="chatbot-fab" aria-haspopup="dialog" aria-expanded="false" aria-controls="chatbotPanel" aria-label="Open Platform Guide chat">
+  <i class="fas fa-comment-dots" aria-hidden="true"></i>
+</button>
+
+<div class="chatbot-panel" id="chatbotPanel" role="dialog" aria-modal="false" aria-label="Platform Guide" aria-hidden="true">
+  <div class="chatbot-panel__header">
+    <div>
+      <h2><i class="fas fa-compass" aria-hidden="true"></i> Platform Guide</h2>
+      <p>Ask about navigating Eventory</p>
+    </div>
+    <button type="button" id="chatbotClose" class="chatbot-panel__close" aria-label="Close chat">
+      <i class="fas fa-times" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div class="chatbot-panel__messages" id="chatbotMessages" role="log" aria-live="polite"></div>
+
+  <div class="chatbot-panel__suggestions" id="chatbotSuggestions"></div>
+
+  <form class="chatbot-panel__input" id="chatbotForm">
+    <label for="chatbotInput" class="sr-only">Ask the Platform Guide a question</label>
+    <input type="text" id="chatbotInput" name="message" placeholder="Ask a question…" autocomplete="off" maxlength="500">
+    <button type="submit" aria-label="Send message"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+  </form>
+</div>
+{% endif %}

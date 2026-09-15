@@ -15,6 +15,22 @@ import os
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+# Load environment variables from a local .env file (Phase 4 — Gemini API
+# key and any other secrets). Never commit .env; see .env.example for the
+# expected keys. python-dotenv is a no-op if .env doesn't exist, so this is
+# safe in production environments that set real env vars another way.
+try:
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(BASE_DIR, '.env'))
+except ImportError:
+    pass
+
+# Read once here mainly so `python manage.py runserver` fails loudly/obviously
+# if someone wires a new setting to it later; the chatbot itself reads
+# GEMINI_API_KEY directly from the environment (events/chatbot_ai.py) so it
+# keeps working even in contexts that bypass Django settings.
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/3.0/howto/deployment/checklist/

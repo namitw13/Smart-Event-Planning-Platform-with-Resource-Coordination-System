@@ -1,4 +1,5 @@
 {% extends 'base/base.html' %}
+{% load static %}
 {% block title %}QR Verification{% endblock title %}
 
 {% block content %}
@@ -27,7 +28,23 @@
       </form>
 
       <div style="border-top:1px solid var(--mist);margin:20px 0;padding-top:20px;">
-        <form method="post" style="display:flex;gap:10px;align-items:flex-end;">
+        <label style="display:block;margin-bottom:10px;"><i class="fas fa-camera"></i> Or scan with camera</label>
+        <div id="qrScannerPanel">
+          <button type="button" id="qrScanStartBtn" class="btn btn--ghost"><i class="fas fa-camera"></i> Scan QR with camera</button>
+          <div id="qrScannerStage" style="display:none;">
+            <div style="position:relative;max-width:360px;">
+              <video id="qrScanVideo" playsinline autoplay muted style="width:100%;border-radius:10px;background:#000;"></video>
+              <div style="position:absolute;inset:12%;border:2px solid var(--teal);border-radius:8px;pointer-events:none;"></div>
+            </div>
+            <p id="qrScanStatus" class="prose" style="margin:10px 0 0;font-size:.9rem;">Point the camera at the ticket QR code.</p>
+            <button type="button" id="qrScanStopBtn" class="btn" style="margin-top:8px;"><i class="fas fa-times"></i> Cancel scan</button>
+          </div>
+        </div>
+        <canvas id="qrScanCanvas" style="display:none;"></canvas>
+      </div>
+
+      <div style="border-top:1px solid var(--mist);margin:20px 0;padding-top:20px;">
+        <form method="post" id="qrTokenForm" style="display:flex;gap:10px;align-items:flex-end;">
           {% csrf_token %}
           <input type="hidden" name="action" value="verify">
           <div class="form-group" style="flex:1;margin-bottom:0;">
@@ -77,3 +94,89 @@
   </div>
 </div>
 {% endblock content %}
+
+{% block extrascript %}
+<script src="{% static 'js/vendor/jsQR.js' %}"></script>
+<script>
+(function () {
+  var startBtn = document.getElementById('qrScanStartBtn');
+  var stopBtn = document.getElementById('qrScanStopBtn');
+  var stage = document.getElementById('qrScannerStage');
+  var video = document.getElementById('qrScanVideo');
+  var canvas = document.getElementById('qrScanCanvas');
+  var statusEl = document.getElementById('qrScanStatus');
+  var tokenForm = document.getElementById('qrTokenForm');
+  var tokenInput = document.getElementById('token');
+  if (!startBtn || typeof jsQR === 'undefined') { return; }
+
+  var stream = null;
+  var rafId = null;
+  var found = false;
+
+  function setStatus(msg) { statusEl.textContent = msg; }
+
+  function stopScan() {
+    found = true; // stop the scan loop
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    stage.style.display = 'none';
+    startBtn.style.display = '';
+  }
+
+  function scanFrame() {
+    if (found || !video.videoWidth) { rafId = requestAnimationFrame(scanFrame); return; }
+    var ctx = canvas.getContext('2d');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    var code = jsQR(imageData.data, imageData.width, imageData.height);
+    if (code && code.data) {
+      found = true;
+      setStatus('QR detected — verifying…');
+      // Extract the token/payload and hand it to the EXISTING verification
+      // flow (same hidden form + endpoint the manual-token box uses) —
+      // no separate verification path.
+      tokenInput.value = code.data;
+      stopScan();
+      tokenForm.submit();
+      return;
+    }
+    rafId = requestAnimationFrame(scanFrame);
+  }
+
+  startBtn.addEventListener('click', function () {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setStatus('Camera scanning is not supported in this browser. Please use QR image upload or paste the token instead.');
+      stage.style.display = 'block';
+      startBtn.style.display = 'none';
+      return;
+    }
+    found = false;
+    setStatus('Requesting camera access…');
+    startBtn.style.display = 'none';
+    stage.style.display = 'block';
+
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+      .then(function (s) {
+        stream = s;
+        video.srcObject = s;
+        setStatus('Point the camera at the ticket QR code.');
+        rafId = requestAnimationFrame(scanFrame);
+      })
+      .catch(function (err) {
+        var msg = 'Could not access the camera. Please use QR image upload or paste the token instead.';
+        if (err && err.name === 'NotAllowedError') {
+          msg = 'Camera permission was denied. Allow camera access, or use QR image upload / paste the token instead.';
+        } else if (err && err.name === 'NotFoundError') {
+          msg = 'No camera was found on this device. Please use QR image upload or paste the token instead.';
+        }
+        setStatus(msg);
+      });
+  });
+
+  stopBtn.addEventListener('click', stopScan);
+  window.addEventListener('beforeunload', stopScan);
+})();
+</script>
+{% endblock extrascript %}

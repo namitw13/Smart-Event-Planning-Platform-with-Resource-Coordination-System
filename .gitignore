@@ -133,16 +133,3 @@ dmypy.json
 
 # Media files
 media/
-
-# Backups / archives
-*.zip
-*.rar
-*.7z
-
-# OS
-.DS_Store
-Thumbs.db
-
-# IDE
-.vscode/
-.idea/

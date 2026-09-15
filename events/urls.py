@@ -14,6 +14,9 @@ from .finance_views import (
     export_expenses_csv, export_sponsorships_csv, export_financial_summary_csv,
 )
 
+from .chatbot_views import chatbot_bootstrap, chatbot_reply
+from .analytics_views import analytics_dashboard
+
 from .views import (
     EventCategoryListView,
     EventCategoryCreateView,
@@ -42,6 +45,7 @@ from .views import (
     reject_event,
     PendingApprovalListView,
     CompleteEventList,
+    delete_completed_event,
     AbsenseUserList,
     CompleteEventUserList,
     CreateUserMark,
@@ -107,6 +111,7 @@ urlpatterns = [
     path('event/<int:pk>/reject/', reject_event, name='reject-event'),
     path('approvals/', PendingApprovalListView.as_view(), name='pending-approvals'),
     path('complete-event/', CompleteEventList.as_view(), name='complete-event'),
+    path('complete-event/<int:pk>/delete/', delete_completed_event, name='delete-completed-event'),
     path('absense-user/', AbsenseUserList.as_view(), name='absense-user'),
     path('complete-event-user/', CompleteEventUserList.as_view(), name='complete-event-user'),
     path('create-user-mark/', CreateUserMark.as_view(), name='create-user-mark'),
@@ -149,6 +154,7 @@ urlpatterns = [
 
     # Budget / Expense / Sponsorship management (Phase 3)
     path('finance/dashboard/', finance_dashboard, name='finance-dashboard'),
+    path('analytics/', analytics_dashboard, name='analytics-dashboard'),
     path('finance/pending-expenses/', PendingExpenseListView.as_view(), name='pending-expenses'),
     path('<int:event_pk>/financials/', event_financials, name='event-financials'),
     path('<int:event_pk>/financials/budget/', manage_event_budget, name='manage-event-budget'),
@@ -163,4 +169,8 @@ urlpatterns = [
     path('<int:event_pk>/financials/export/expenses.csv', export_expenses_csv, name='export-expenses-csv'),
     path('<int:event_pk>/financials/export/sponsorships.csv', export_sponsorships_csv, name='export-sponsorships-csv'),
     path('<int:event_pk>/financials/export/summary.csv', export_financial_summary_csv, name='export-financial-summary-csv'),
+
+    # Platform Guide Chatbot (Phase 4)
+    path('chatbot/bootstrap/', chatbot_bootstrap, name='chatbot-bootstrap'),
+    path('chatbot/reply/', chatbot_reply, name='chatbot-reply'),
 ]

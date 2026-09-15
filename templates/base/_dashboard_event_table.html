@@ -26,7 +26,7 @@
         <td>{{ event.venue|capfirst }}</td>
         <td><span class="status status--{{ event.approval_status|status_class }}">{{ event.get_approval_status_display }}</span></td>
         <td>
-          <a href="{% url 'update-event-status' event.id %}" class="status status--{{ event.status|status_class }}">{{ event.status|title }}</a>
+          <a href="{% url 'update-event-status' event.id %}" class="status status--{{ event.lifecycle_label|status_class }}" title="Manual status: {{ event.status|title }} — click to change">{{ event.lifecycle_label }}</a>
         </td>
         <td>
           <div class="row-actions">

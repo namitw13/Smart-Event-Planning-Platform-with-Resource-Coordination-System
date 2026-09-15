@@ -61,7 +61,7 @@
               {% endif %}
             </td>
             <td>
-              <a href="{% url 'update-event-status' event.id %}" class="status status--{{ event.status|status_class }}">{{ event.status|title }}</a>
+              <a href="{% url 'update-event-status' event.id %}" class="status status--{{ event.lifecycle_label|status_class }}" title="Manual status: {{ event.status|title }} — click to change">{{ event.lifecycle_label }}</a>
             </td>
             <td>
               <div class="row-actions">

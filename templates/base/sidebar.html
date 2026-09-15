@@ -107,6 +107,13 @@
     </div>
 
     <div class="nav-group">
+      <div class="nav-group__title">Analytics</div>
+      <a href="{% url 'analytics-dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'analytics-dashboard' %}is-active{% endif %}">
+        <i class="fas fa-chart-line"></i> Analytics dashboard
+      </a>
+    </div>
+
+    <div class="nav-group">
       <div class="nav-group__title">Wishlists</div>
       <a href="{% url 'event-wish-list' %}" class="nav-link {% if request.resolver_match.url_name == 'event-wish-list' %}is-active{% endif %}">
         <i class="fas fa-heart"></i> All wishlists
@@ -156,6 +163,9 @@
 
     <div class="nav-group">
       <div class="nav-group__title">Analytics</div>
+      <a href="{% url 'analytics-dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'analytics-dashboard' %}is-active{% endif %}">
+        <i class="fas fa-chart-line"></i> Analytics dashboard
+      </a>
       <a href="{% url 'complete-event' %}" class="nav-link {% if request.resolver_match.url_name == 'complete-event' %}is-active{% endif %}">
         <i class="fas fa-check-circle"></i> Completed events
       </a>
