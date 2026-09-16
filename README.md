@@ -1,388 +1,127 @@
-# Django Event Management System.
+# Eventory
 
-## How To Setup On Linux
-1. Clone This Project `git clone https://github.com/sajib1066/django-event-management.git`
-2. Go to Project Directory `cd django-event-management`
-3. Create a Virtual Environment `python3 -m venv env`
-4. Activate Virtual Environment `source env/bin/activate`
-5. Install Requirements Package `pip install -r requirements.txt`
-6. Migrate Database `python manage.py migrate`
-7. Create Super User `python manage.py createsuperuser`
-8. Finally Run The Project `python manage.py runserver`
+### Smart Event Planning Platform with Resource Coordination System
 
+Eventory is a Django-based event management platform developed as part of the **Infosys Springboard Virtual Internship**. It centralizes event planning, registration, ticketing, attendance, finance, and event-related communication into one platform.
 
-## Phase 4: Gemini chatbot, camera QR scan, analytics dashboard
+## Features
 
-### Gemini API key setup (optional but recommended)
-The Platform Guide chatbot understands natural-language questions when a
-Gemini API key is configured. Without one, it still works using its
-original local FAQ matcher — nothing breaks.
+- **Role-Based Access:** Separate dashboards and permissions for Admin, Organizer, and User.
+- **Event Management:** Create, edit, submit, approve, and manage events.
+- **Registration & Approvals:** Event registration, approval workflows, and duplicate registration prevention.
+- **Digital Tickets:** Generate tickets with unique IDs, tokens, QR codes, and PDF downloads.
+- **QR Attendance:** Verify tickets using manual tokens, QR uploads, or camera scanning.
+- **Notifications & Reminders:** In-app notifications and scheduled event reminders.
+- **Finance Management:** Budgets, expenses, sponsorships, approvals, financial summaries, and CSV exports.
+- **AI Assistant:** Gemini-powered chatbot for answering questions using permitted platform data.
+- **Analytics Dashboard:** Event, registration, attendance, and finance insights based on user permissions.
+- **Community & Personalization:** Profiles, connection requests, collaboration features, and customizable dashboards.
 
-1. Go to **Google AI Studio**: https://aistudio.google.com/apikey
-2. Sign in with a Google account and click **Create API key**.
-3. Copy the key.
-4. In the project root (same folder as `manage.py`), copy `.env.example` to `.env`:
-   ```
-   cp .env.example .env
-   ```
-5. Open `.env` and set:
-   ```
-   GEMINI_API_KEY=your_actual_key_here
-   ```
-6. `.env` is already listed in `.gitignore` — it will not be committed.
+## Tech Stack
 
-### New dependency install
+**Backend:** Python, Django  
+**Frontend:** HTML, CSS, JavaScript, Bootstrap  
+**Database:** SQLite / configured project database  
+**AI:** Google Gemini API  
+**Libraries:** ReportLab, Pillow, QR generation and scanning libraries
+
+## Installation
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/namitw13/Smart-Event-Planning-Platform-with-Resource-Coordination-System.git
+cd Smart-Event-Planning-Platform-with-Resource-Coordination-System
 ```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv venv
+```
+
+Activate it:
+
+**Windows:**
+```bash
+venv\Scripts\activate
+```
+
+**macOS / Linux:**
+```bash
+source venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-If the project does not contain a `requirements.txt`, install the
-dependencies specified by the project before continuing.
+### 4. Configure environment variables
 
-------------------------------------------------------------------------
+Create a `.env` file in the project root and add the required configuration:
 
-## 4. Configure Environment Variables
-
-If the project uses environment variables, create a `.env` file in the
-project root.
-
-Example:
-
-``` env
-SECRET_KEY=your-secret-key
-DEBUG=True
+```env
+GEMINI_API_KEY=your_gemini_api_key
 ```
 
-Do **not** commit `.env` files or secret credentials to GitHub.
+Keep your API keys private. Do not commit the `.env` file to GitHub.
 
-If the current project does not require additional environment variables
-for local development, this step can be skipped.
+### 5. Apply database migrations
 
-------------------------------------------------------------------------
-
-## 5. Apply Database Migrations
-
-First check the migration status:
-
-``` bash
-python manage.py showmigrations
-```
-
-Then apply existing migrations:
-
-``` bash
+```bash
 python manage.py migrate
 ```
 
-If Django reports model changes that do not have migrations, run:
+### 6. Create an admin account
 
-``` bash
-python manage.py makemigrations
-```
-
-and then:
-
-``` bash
-python manage.py migrate
-```
-
-> **Recommended:** use the migration files included with the project and
-> run `migrate` first.
-
-------------------------------------------------------------------------
-
-## 6. Create an Admin Account
-
-If you need a Django superuser for development:
-
-``` bash
+```bash
 python manage.py createsuperuser
 ```
 
-Follow the prompts.
+Follow the prompts to set up the account.
 
-The application also provides its own Admin functionality, so the Django
-Admin interface should generally be used only for
-development/administrative purposes where necessary.
+### 7. Start the development server
 
-------------------------------------------------------------------------
-
-## 7. Start the Development Server
-
-``` bash
+```bash
 python manage.py runserver
 ```
 
-You should see something similar to:
+Open the application at:
 
-``` text
-Starting development server at http://127.0.0.1:8000/
-```
+http://127.0.0.1:8000/
 
-Open:
+## Event Reminder Command
 
-**http://127.0.0.1:8000/**
+To send scheduled event reminders:
 
-------------------------------------------------------------------------
-
-# 🧪 Development Workflow
-
-After making model changes:
-
-``` bash
-python manage.py makemigrations
-python manage.py migrate
-```
-
-Run the development server:
-
-``` bash
-python manage.py runserver
-```
-
-To stop the server:
-
-``` text
-CTRL + C
-```
-
-------------------------------------------------------------------------
-
-# 🔔 Scheduled Event Reminders
-
-The application includes a Django-side scheduled reminder mechanism.
-
-Run the reminder command manually during local development:
-
-``` bash
+```bash
 python manage.py send_event_reminders
 ```
 
-This checks eligible events and registrations and creates the
-appropriate notifications while preventing duplicate reminders.
+## Project Structure
 
-For production deployment, this command can later be connected to an
-external scheduler. Production hosting/scheduling configuration is
-intentionally outside the scope of this repository.
-
-------------------------------------------------------------------------
-
-# 📊 Main User Flows
-
-## Admin
-
-``` text
-Login
-  ↓
-Admin Dashboard
-  ↓
-Review Events
-  ↓
-Approve / Reject Events
-  ↓
-Manage Users & Organizers
-  ↓
-Manage Registrations
-  ↓
-Verify Tickets / Attendance
-  ↓
-Manage Financials
-  ↓
-Reports & Analytics
+```text
+├── manage.py
+├── requirements.txt
+├── templates/
+├── static/
+├── models.py
+├── views.py
+├── finance_views.py
+├── ticket_views.py
+├── analytics_views.py
+├── chatbot_ai.py
+└── chatbot_context.py
 ```
 
-## Organizer
+## Team
 
-``` text
-Signup / Login
-  ↓
-Create Event
-  ↓
-Pending Admin Approval
-  ↓
-Event Approved
-  ↓
-Manage Own Event
-  ↓
-View Participants
-  ↓
-Verify Tickets / Attendance
-  ↓
-Manage Expenses & Sponsorships
-```
+Developed as part of the **Infosys Springboard Virtual Internship**.
 
-## User
 
-``` text
-Signup / Login
-  ↓
-Browse Events
-  ↓
-View Event
-  ↓
-Wishlist / Register
-  ↓
-Registration Approval
-  ↓
-Digital Ticket
-  ↓
-QR Verification at Event
-  ↓
-Attendance
-```
 
-------------------------------------------------------------------------
+## License
 
-# 🗃️ Data & Local Development
-
-The project is intended to be runnable locally using Django.
-
-Local development generally uses:
-
-``` text
-Django
-   ↓
-Application Models
-   ↓
-Local Database
-```
-
-Database configuration depends on the current project settings.
-
-Do not commit:
-
--   `db.sqlite3`
--   `.env`
--   passwords
--   API keys
--   private credentials
-
-------------------------------------------------------------------------
-
-# 📦 Useful Django Commands
-
-Run the development server:
-
-``` bash
-python manage.py runserver
-```
-
-Check migrations:
-
-``` bash
-python manage.py showmigrations
-```
-
-Create migrations:
-
-``` bash
-python manage.py makemigrations
-```
-
-Apply migrations:
-
-``` bash
-python manage.py migrate
-```
-
-Create an admin user:
-
-``` bash
-python manage.py createsuperuser
-```
-
-Open Django shell:
-
-``` bash
-python manage.py shell
-```
-
-Run tests:
-
-``` bash
-python manage.py test
-```
-
-Run scheduled event reminders:
-
-``` bash
-python manage.py send_event_reminders
-```
-
-------------------------------------------------------------------------
-
-# 🧹 Recommended `.gitignore`
-
-Before pushing the project to GitHub, make sure files such as these are
-ignored:
-
-``` gitignore
-__pycache__/
-*.py[cod]
-*.log
-
-venv/
-env/
-.venv/
-
-.env
-.env.*
-
-db.sqlite3
-media/
-staticfiles/
-
-.vscode/
-.idea/
-
-*.zip
-*.rar
-*.7z
-
-.DS_Store
-Thumbs.db
-```
-
-------------------------------------------------------------------------
-
-# 🗺️ Current Development Scope
-
-The implemented platform currently focuses on:
-
--   Event management
--   Event lifecycle
--   Event approval
--   Registration
--   Digital tickets
--   QR verification
--   Attendance
--   Notifications
--   Community interactions
--   Dashboard customization
--   Event financial management
-
-Additional requirements can be added in future development phases
-without changing the core architecture.
-
-------------------------------------------------------------------------
-
-## 👨‍💻 Development Notes
-
-This project is designed primarily as a local Django application for
-development and demonstration.
-
-Hosting, deployment, external database configuration, Docker, and CI/CD
-are intentionally outside the current project scope.
-
-------------------------------------------------------------------------
-
-## 📄 License
-
-Add the appropriate project license here if this project is intended for
-public distribution.
-
-------------------------------------------------------------------------
-
-### Built with ❤️ using Django
-
-**Event Management Platform**
+This project is developed for educational and demonstration purposes.
